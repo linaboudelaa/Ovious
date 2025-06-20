@@ -1,0 +1,141 @@
+"use client";
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { CircleUserRound, HeartPulse, MapPin, ShieldCheck, Check } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
+
+const conditions = [
+  { id: 'pcos', label: 'PCOS' },
+  { id: 'endometriosis', label: 'Endometriosis' },
+  { id: 'fibroids', label: 'Fibroids' },
+  { id: 'other', label: 'Other' },
+  { id: 'none', label: 'None / Prefer not to say' },
+];
+
+const totalSteps = 4;
+
+export function OnboardingFlow() {
+  const [step, setStep] = useState(1);
+  const router = useRouter();
+
+  const nextStep = () => setStep((prev) => (prev < totalSteps ? prev + 1 : prev));
+  const prevStep = () => setStep((prev) => (prev > 1 ? prev - 1 : prev));
+
+  const handleFinish = () => {
+    router.push('/dashboard');
+  };
+
+  const progress = (step / totalSteps) * 100;
+
+  return (
+    <Card className="w-full max-w-lg shadow-2xl">
+      <CardHeader>
+        <div className="mb-4 flex justify-center">
+            <HeartPulse className="h-12 w-12 text-primary" />
+        </div>
+        <CardTitle className="text-center font-headline text-2xl">Welcome to FeminaHealth AI</CardTitle>
+        <CardDescription className="text-center">Let's personalize your experience.</CardDescription>
+        <Progress value={progress} className="mt-4 w-full" />
+      </CardHeader>
+      <CardContent>
+        {step === 1 && <Step1 />}
+        {step === 2 && <Step2 />}
+        {step === 3 && <Step3 />}
+        {step === 4 && <Step4 />}
+      </CardContent>
+      <CardFooter className="flex justify-between">
+        {step > 1 ? (
+          <Button variant="ghost" onClick={prevStep}>
+            Back
+          </Button>
+        ) : <div />}
+        {step < totalSteps ? (
+          <Button onClick={nextStep}>Next</Button>
+        ) : (
+          <Button onClick={handleFinish}>Get Started</Button>
+        )}
+      </CardFooter>
+    </Card>
+  );
+}
+
+const Step1 = () => (
+  <div className="space-y-4">
+    <div className="flex items-center gap-3">
+        <CircleUserRound className="h-6 w-6 text-primary"/>
+        <h3 className="text-lg font-semibold">Tell us about you</h3>
+    </div>
+    <p className="text-sm text-muted-foreground">Select any conditions you're managing. This helps us tailor insights for you.</p>
+    <div className="space-y-2">
+      {conditions.map((condition) => (
+        <div key={condition.id} className="flex items-center space-x-2">
+          <Checkbox id={condition.id} />
+          <Label htmlFor={condition.id} className="font-normal">{condition.label}</Label>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const Step2 = () => (
+  <div className="space-y-4">
+    <div className="flex items-center gap-3">
+        <HeartPulse className="h-6 w-6 text-primary"/>
+        <h3 className="text-lg font-semibold">Cycle Information (Optional)</h3>
+    </div>
+    <p className="text-sm text-muted-foreground">If you track your cycle, let us know where you're at. You can skip this step.</p>
+    <div className="space-y-2">
+        <Label htmlFor="cycle-stage">Current cycle stage</Label>
+        <Input id="cycle-stage" placeholder="e.g., Follicular, Luteal, Day 15" />
+    </div>
+  </div>
+);
+
+const Step3 = () => (
+    <div className="space-y-4">
+        <div className="flex items-center gap-3">
+            <MapPin className="h-6 w-6 text-primary"/>
+            <h3 className="text-lg font-semibold">Location for Weather</h3>
+        </div>
+        <p className="text-sm text-muted-foreground">We use your location to provide weather-related health insights, like how humidity or pressure changes might affect your symptoms.</p>
+        <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-8">
+             <Button>Allow Location Access</Button>
+        </div>
+        <p className="text-xs text-center text-muted-foreground">We only access your location for weather data.</p>
+    </div>
+);
+
+const Step4 = () => (
+    <div className="space-y-4">
+        <div className="flex items-center gap-3">
+            <ShieldCheck className="h-6 w-6 text-primary"/>
+            <h3 className="text-lg font-semibold">Consent and Privacy</h3>
+        </div>
+        <p className="text-sm text-muted-foreground">Your health data is sensitive and we take its protection seriously. Please review and consent to our data usage policy.</p>
+        <div className="space-y-2 rounded-md border p-4 text-sm bg-secondary/50">
+            <div className="flex items-start space-x-2">
+                <Check className="h-4 w-4 mt-1 text-green-500 shrink-0"/>
+                <p>Data is stored securely and anonymized for analysis.</p>
+            </div>
+             <div className="flex items-start space-x-2">
+                <Check className="h-4 w-4 mt-1 text-green-500 shrink-0"/>
+                <p>We use your data solely to provide personalized health insights and improve our services.</p>
+            </div>
+             <div className="flex items-start space-x-2">
+                <Check className="h-4 w-4 mt-1 text-green-500 shrink-0"/>
+                <p>You can delete your data at any time.</p>
+            </div>
+        </div>
+        <div className="flex items-center space-x-2">
+            <Checkbox id="terms" required />
+            <Label htmlFor="terms" className="text-sm font-normal">I have read and agree to the terms and consent to the use of my health information.</Label>
+        </div>
+    </div>
+);
