@@ -10,7 +10,7 @@ let model: string | undefined = undefined;
 function configureServerSidePlugins() {
   const {googleAI} = require('@genkit-ai/googleai');
   const nextPlugin = require('@genkit-ai/next');
-  const next = nextPlugin.default || nextPlugin;
+  const next = nextPlugin.default;
 
   plugins.push(googleAI(), next());
   model = 'googleai/gemini-1.5-flash-latest';
