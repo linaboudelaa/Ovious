@@ -13,7 +13,7 @@ if (typeof window === 'undefined') {
   const next = nextPlugin.default || nextPlugin;
 
   plugins.push(googleAI(), next());
-  model = 'googleai/gemini-2.0-flash';
+  model = 'googleai/gemini-1.5-flash-latest';
 }
 
 export const ai = genkit({
