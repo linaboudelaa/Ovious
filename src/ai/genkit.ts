@@ -1,13 +1,22 @@
-import 'server-only';
 import {genkit} from 'genkit';
-import {googleAI} from '@genkit-ai/googleai';
+import type {Plugin} from 'genkit';
 
-// Use `require` for the Next.js plugin to ensure correct module loading.
-// This handles cases where the module is wrapped in a `default` export or not.
-const nextPlugin = require('@genkit-ai/next');
-const next = nextPlugin.default || nextPlugin;
+const plugins: (Plugin<any> | Promise<Plugin<any>>)[] = [];
+let model: string | undefined = undefined;
+
+// This file is imported on both server and client due to the current build
+// configuration. We only initialize server-side plugins on the server to
+// prevent browser-side errors.
+if (typeof window === 'undefined') {
+  const {googleAI} = require('@genkit-ai/googleai');
+  const nextPlugin = require('@genkit-ai/next');
+  const next = nextPlugin.default || nextPlugin;
+
+  plugins.push(googleAI(), next());
+  model = 'googleai/gemini-2.0-flash';
+}
 
 export const ai = genkit({
-  plugins: [googleAI(), next()],
-  model: 'googleai/gemini-2.0-flash',
+  plugins,
+  model,
 });
