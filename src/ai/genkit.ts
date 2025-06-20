@@ -1,5 +1,4 @@
-'use server';
-
+import 'server-only';
 import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/googleai';
 import next from '@genkit-ai/next';
