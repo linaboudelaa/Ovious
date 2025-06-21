@@ -5,6 +5,7 @@ import { SymptomLogger } from '@/components/dashboard/symptom-logger';
 import { WeatherInsights } from '@/components/dashboard/weather-insights';
 import { DiagnosisCard } from '@/components/dashboard/diagnosis-card';
 import { CalendarView } from '@/components/dashboard/calendar-view';
+import { UpcomingEventTips } from '@/components/dashboard/upcoming-event-tips';
 
 
 export default function DashboardPage() {
@@ -23,6 +24,8 @@ export default function DashboardPage() {
         </div>
         
         <WeatherInsights />
+
+        <UpcomingEventTips />
 
         <SymptomLogger />
         
