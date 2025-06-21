@@ -27,9 +27,8 @@ export async function getWeather(location: string): Promise<WeatherData | Weathe
 
     if (!apiKey) {
         console.error('OpenWeatherMap API key is missing.');
-        // This error is thrown on the server and caught by the calling flow,
-        // which then returns a user-friendly error to the client.
-        throw new Error('Server configuration error: OpenWeatherMap API key is not configured.');
+        // Return an error object instead of throwing to prevent server crashes on startup.
+        return { error: 'OpenWeatherMap API key is not configured.' };
     }
 
     const url = `https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${apiKey}&units=metric`;
