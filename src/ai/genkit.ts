@@ -17,8 +17,8 @@ function configureServerSidePlugins() {
   if (process.env.NEXT_RUNTIME) {
     // When using require() in a Next.js environment for an ES module, the actual
     // exports are often nested under the 'default' property.
-    const {next} = require('@genkit-ai/next').default;
-    plugins.push(next());
+    const nextPlugin = require('@genkit-ai/next').default;
+    plugins.push(nextPlugin());
   }
 }
 
