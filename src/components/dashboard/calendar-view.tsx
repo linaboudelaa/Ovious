@@ -1,7 +1,10 @@
-import { CalendarIcon, AlertTriangle } from 'lucide-react';
+import { CalendarIcon, AlertTriangle, LinkIcon } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getTodaysCalendarEvents, CalendarEvent } from '@/services/calendar';
+import { getTodaysCalendarEvents } from '@/services/calendar';
 import { format } from 'date-fns';
+import { getSession } from '@/lib/session';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 function formatEventTime(start: string, end: string): string {
     const startDate = new Date(start);
@@ -16,9 +19,23 @@ function formatEventTime(start: string, end: string): string {
 }
 
 export async function CalendarView() {
-    const events = await getTodaysCalendarEvents();
+    const session = await getSession();
 
-    const credentialsMissing = !process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET || !process.env.GOOGLE_REFRESH_TOKEN;
+    let events: any[] = [];
+    let credentialsMissing = false;
+
+    if (session) {
+      try {
+        events = await getTodaysCalendarEvents();
+      } catch (error) {
+        console.error("Calendar fetch error:", error);
+        credentialsMissing = true;
+      }
+    }
+
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      credentialsMissing = true;
+    }
 
     return (
         <Card className="shadow-lg h-full flex flex-col">
@@ -34,11 +51,20 @@ export async function CalendarView() {
                 </div>
             </CardHeader>
             <CardContent className="flex-grow">
-                {credentialsMissing ? (
+                 {!session ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center bg-muted/50 rounded-lg p-4">
+                        <LinkIcon className="h-8 w-8 text-muted-foreground mb-2" />
+                        <p className="font-semibold">Connect Your Calendar</p>
+                        <p className="text-sm text-muted-foreground mb-4">See your daily schedule here and get smarter AI insights.</p>
+                        <Button asChild>
+                            <Link href="/api/auth/google">Connect Now</Link>
+                        </Button>
+                    </div>
+                ) : credentialsMissing ? (
                      <div className="h-full flex flex-col items-center justify-center text-center bg-muted/50 rounded-lg p-4">
                         <AlertTriangle className="h-8 w-8 text-muted-foreground mb-2" />
-                        <p className="font-semibold">Calendar Not Connected</p>
-                        <p className="text-sm text-muted-foreground">Please configure Google Calendar API credentials in your .env file.</p>
+                        <p className="font-semibold">Calendar Not Configured</p>
+                        <p className="text-sm text-muted-foreground">The application's Google credentials are not configured in .env.</p>
                     </div>
                 ) : events.length > 0 ? (
                     <ul className="space-y-3">

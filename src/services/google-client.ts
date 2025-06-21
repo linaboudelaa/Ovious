@@ -1,31 +1,50 @@
 'use server';
+/**
+ * @fileOverview Manages Google OAuth2 client creation and user authentication.
+ */
 
 import { google } from 'googleapis';
+import { getSession } from '@/lib/session';
 
-let oAuth2Client: any;
+/**
+ * Creates a new Google OAuth2 client with the application's credentials.
+ * This client is used to initiate the OAuth flow and exchange tokens.
+ * @returns A configured OAuth2Client instance.
+ */
+export function getGoogleOAuth2Client() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
-function getAuthenticatedClient() {
-  if (oAuth2Client) {
-    return oAuth2Client;
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+    throw new Error("Google API credentials (client ID and secret) are not set in environment variables.");
   }
 
-  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN } = process.env;
+  const redirectUri = process.env.NODE_ENV === 'production'
+    ? 'https://your-production-url/api/auth/google/callback' // IMPORTANT: Update with your production URL
+    : 'http://localhost:9002/api/auth/google/callback';
 
-  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET || !GOOGLE_REFRESH_TOKEN) {
-    console.warn("Google API credentials are not set in the environment variables. Calendar integration will not work.");
+  return new google.auth.OAuth2(
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    redirectUri
+  );
+}
+
+/**
+ * Retrieves the authenticated client for the current user from their session.
+ * This client is pre-loaded with the user's access/refresh tokens.
+ * @returns An authenticated OAuth2Client instance or null if the user is not authenticated.
+ */
+export async function getUserAuthenticatedClient() {
+  const session = await getSession();
+  if (!session?.accessToken) {
     return null;
   }
 
-  oAuth2Client = new google.auth.OAuth2(
-    GOOGLE_CLIENT_ID,
-    GOOGLE_CLIENT_SECRET
-  );
-
-  oAuth2Client.setCredentials({
-    refresh_token: GOOGLE_REFRESH_TOKEN,
+  const oauth2Client = getGoogleOAuth2Client();
+  oauth2Client.setCredentials({
+    access_token: session.accessToken,
+    refresh_token: session.refreshToken,
   });
 
-  return oAuth2Client;
+  return oauth2Client;
 }
-
-export { getAuthenticatedClient };

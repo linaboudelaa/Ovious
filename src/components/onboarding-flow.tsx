@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CircleUserRound, HeartPulse, MapPin, ShieldCheck, Check } from 'lucide-react';
+import { CircleUserRound, HeartPulse, CalendarCheck, ShieldCheck, Check } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,6 +30,8 @@ export function OnboardingFlow() {
   const prevStep = () => setStep((prev) => (prev > 1 ? prev - 1 : prev));
 
   const handleFinish = () => {
+    // If the user is on the last step and hasn't connected calendar yet,
+    // they can just finish. Otherwise, the API callback handles the redirect.
     router.push('/dashboard');
   };
 
@@ -101,14 +104,16 @@ const Step2 = () => (
 const Step3 = () => (
     <div className="space-y-4">
         <div className="flex items-center gap-3">
-            <MapPin className="h-6 w-6 text-primary"/>
-            <h3 className="text-lg font-semibold">Location for Weather</h3>
+            <CalendarCheck className="h-6 w-6 text-primary"/>
+            <h3 className="text-lg font-semibold">Connect Your Calendar</h3>
         </div>
-        <p className="text-sm text-muted-foreground">We use your location to provide weather-related health insights, like how humidity or pressure changes might affect your symptoms.</p>
+        <p className="text-sm text-muted-foreground">Connect your Google Calendar to get personalized health insights based on your schedule and to see your daily events on the dashboard.</p>
         <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-8">
-             <Button>Allow Location Access</Button>
+             <Button asChild>
+                <Link href="/api/auth/google">Connect Google Calendar</Link>
+             </Button>
         </div>
-        <p className="text-xs text-center text-muted-foreground">We only access your location for weather data.</p>
+        <p className="text-xs text-center text-muted-foreground">We only request read-only access to your calendar.</p>
     </div>
 );
 

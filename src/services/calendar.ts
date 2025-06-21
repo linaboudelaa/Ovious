@@ -1,10 +1,10 @@
 'use server';
 /**
- * @fileOverview A service for interacting with the Google Calendar API.
+ * @fileOverview A service for interacting with the Google Calendar API for a logged-in user.
  */
 
 import { google } from 'googleapis';
-import { getAuthenticatedClient } from './google-client';
+import { getUserAuthenticatedClient } from './google-client';
 
 export interface CalendarEvent {
   summary: string;
@@ -13,14 +13,14 @@ export interface CalendarEvent {
 }
 
 /**
- * Fetches calendar events for today.
+ * Fetches calendar events for today for the authenticated user.
  * @returns A list of today's calendar events.
  */
 export async function getTodaysCalendarEvents(): Promise<CalendarEvent[]> {
-  const auth = getAuthenticatedClient();
+  const auth = await getUserAuthenticatedClient();
   if (!auth) {
-    // Return an empty array or throw an error if credentials are not configured
-    // For the UI, returning an empty array with a console warning is graceful.
+    // This can happen if the user is not logged in or their session is invalid.
+    // The UI should handle this state gracefully.
     return [];
   }
 
@@ -52,7 +52,8 @@ export async function getTodaysCalendarEvents(): Promise<CalendarEvent[]> {
     }));
   } catch (error) {
     console.error('Error fetching calendar events:', error);
-    // Return empty array to prevent UI crash
-    return [];
+    // You might want to handle different kinds of errors differently
+    // e.g., token expiry errors could trigger a re-authentication flow.
+    throw new Error('Could not fetch calendar events.');
   }
 }
