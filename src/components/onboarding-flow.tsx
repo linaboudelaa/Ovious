@@ -102,7 +102,19 @@ const Step2 = () => (
   </div>
 );
 
-const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolean; authError?: string }) => (
+const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolean; authError?: string }) => {
+    let detailedError = authError;
+    let errorTitle = "Authentication Failed";
+    
+    if (authError?.includes('redirect_uri_mismatch')) {
+        errorTitle = "Redirect URI Mismatch";
+        detailedError = "The redirect URI in your request did not match the one authorized for the OAuth client. In the Google Cloud Console, under Credentials, ensure your 'Authorized redirect URIs' for your Web Client contains the exact value: http://localhost:9002/api/auth/google/callback";
+    } else if (authError?.includes('access_denied')) {
+        errorTitle = "Access Denied by Google";
+        detailedError = "Google has denied access. This usually happens for one of two reasons: 1) Your OAuth Consent Screen is in 'Testing' mode and your email is not in the 'Test users' list. 2) The Google Calendar API is not enabled for your project.";
+    }
+
+    return (
     <div className="space-y-4">
         <div className="flex items-center gap-3">
             <CalendarCheck className="h-6 w-6 text-primary"/>
@@ -113,9 +125,9 @@ const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolea
         {authError && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Authentication Failed</AlertTitle>
+            <AlertTitle>{errorTitle}</AlertTitle>
             <AlertDescription>
-              {authError} If the error is a `redirect_uri_mismatch`, please ensure the URI in your Google Cloud Console matches your app's configuration exactly.
+              {detailedError}
             </AlertDescription>
           </Alert>
         )}
@@ -124,7 +136,7 @@ const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolea
             <>
                 <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-8">
                      <Button asChild>
-                        <Link href="/api/auth/google">Try Connecting Again</Link>
+                        <Link href="/api/auth/google">Connect Google Calendar</Link>
                      </Button>
                 </div>
                 <p className="text-xs text-center text-muted-foreground">We only request read-only access to your calendar.</p>
@@ -139,7 +151,8 @@ const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolea
             </div>
         )}
     </div>
-);
+    )
+};
 
 const Step4 = () => (
     <div className="space-y-4">
