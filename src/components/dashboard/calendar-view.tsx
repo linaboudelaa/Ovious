@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { getSession } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { getGoogleAuthConfig } from '@/services/google-client';
 
 function formatEventTime(start: string, end: string): string {
     const startDate = new Date(start);
@@ -18,7 +19,8 @@ function formatEventTime(start: string, end: string): string {
 }
 
 export async function CalendarView() {
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+    const { isConfigured } = getGoogleAuthConfig();
+    if (!isConfigured) {
       return (
         <Card className="shadow-lg h-full flex flex-col">
             <CardHeader>

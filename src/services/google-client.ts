@@ -7,25 +7,39 @@ import { google } from 'googleapis';
 import { getSession } from '@/lib/session';
 
 /**
+ * Returns the status of Google API configuration from environment variables.
+ * @returns An object with the configuration status and the credentials.
+ */
+export function getGoogleAuthConfig() {
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } = process.env;
+
+  const isConfigured = !!(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && GOOGLE_REDIRECT_URI);
+
+  return {
+    isConfigured,
+    clientId: GOOGLE_CLIENT_ID,
+    clientSecret: GOOGLE_CLIENT_SECRET,
+    redirectUri: GOOGLE_REDIRECT_URI,
+  };
+}
+
+
+/**
  * Creates a new Google OAuth2 client with the application's credentials.
  * This client is used to initiate the OAuth flow and exchange tokens.
  * @returns A configured OAuth2Client instance.
  */
 export async function getGoogleOAuth2Client() {
-  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } = process.env;
+  const config = getGoogleAuthConfig();
 
-  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
-    throw new Error("Google API credentials (client ID and secret) are not set in environment variables.");
-  }
-  
-  if (!GOOGLE_REDIRECT_URI) {
-    throw new Error("Google redirect URI is not set in environment variables.");
+  if (!config.isConfigured) {
+    throw new Error("Google API credentials (client ID, secret, and redirect URI) are not fully set in environment variables.");
   }
 
   return new google.auth.OAuth2(
-    GOOGLE_CLIENT_ID,
-    GOOGLE_CLIENT_SECRET,
-    GOOGLE_REDIRECT_URI
+    config.clientId,
+    config.clientSecret,
+    config.redirectUri
   );
 }
 
@@ -40,11 +54,16 @@ export async function getUserAuthenticatedClient() {
     return null;
   }
 
-  const oauth2Client = await getGoogleOAuth2Client();
-  oauth2Client.setCredentials({
-    access_token: session.accessToken,
-    refresh_token: session.refreshToken,
-  });
-
-  return oauth2Client;
+  try {
+    const oauth2Client = await getGoogleOAuth2Client();
+    oauth2Client.setCredentials({
+      access_token: session.accessToken,
+      refresh_token: session.refreshToken,
+    });
+    return oauth2Client;
+  } catch (error) {
+    // This will catch the error from getGoogleOAuth2Client if not configured
+    console.error("Could not get user authenticated client:", error);
+    return null;
+  }
 }
