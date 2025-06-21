@@ -6,10 +6,20 @@ import type { NextRequest } from 'next/server';
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get('code');
+  const errorParam = searchParams.get('error');
+
+  if (errorParam) {
+    const url = new URL('/onboarding', request.nextUrl.origin);
+    url.searchParams.set('error', 'auth_failed');
+    url.searchParams.set('error_description', `Google authentication failed: ${errorParam}. Please try again.`);
+    return redirect(url.toString());
+  }
 
   if (!code) {
-    // Redirect to a specific error page or home with an error message
-    return new Response('Authorization code not found.', { status: 400 });
+    const url = new URL('/onboarding', request.nextUrl.origin);
+    url.searchParams.set('error', 'auth_failed');
+    url.search_params.set('error_description', 'Authorization code not found in Google response.');
+    return redirect(url.toString());
   }
 
   const oauth2Client = await getGoogleOAuth2Client();
@@ -29,9 +39,12 @@ export async function GET(request: NextRequest) {
     // Redirect user to the dashboard after successful authentication
     redirect('/dashboard');
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to exchange authorization code for tokens:', error);
-    // Handle error appropriately
-    return new Response('Authentication failed.', { status: 500 });
+    const errorDescription = error?.response?.data?.error_description || 'An unknown error occurred. Please check your Google API configuration and try again.';
+    const url = new URL('/onboarding', request.nextUrl.origin);
+    url.searchParams.set('error', 'auth_failed');
+    url.searchParams.set('error_description', errorDescription);
+    return redirect(url.toString());
   }
 }

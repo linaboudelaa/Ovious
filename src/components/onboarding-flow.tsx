@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const conditions = [
   { id: 'pcos', label: 'PCOS' },
@@ -22,8 +23,8 @@ const conditions = [
 
 const totalSteps = 4;
 
-export function OnboardingFlow({ isGoogleAuthEnabled }: { isGoogleAuthEnabled: boolean }) {
-  const [step, setStep] = useState(1);
+export function OnboardingFlow({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolean, authError?: string }) {
+  const [step, setStep] = useState(authError ? 3 : 1);
   const router = useRouter();
 
   const nextStep = () => setStep((prev) => (prev < totalSteps ? prev + 1 : prev));
@@ -50,7 +51,7 @@ export function OnboardingFlow({ isGoogleAuthEnabled }: { isGoogleAuthEnabled: b
       <CardContent>
         {step === 1 && <Step1 />}
         {step === 2 && <Step2 />}
-        {step === 3 && <Step3 isGoogleAuthEnabled={isGoogleAuthEnabled} />}
+        {step === 3 && <Step3 isGoogleAuthEnabled={isGoogleAuthEnabled} authError={authError} />}
         {step === 4 && <Step4 />}
       </CardContent>
       <CardFooter className="flex justify-between">
@@ -101,7 +102,7 @@ const Step2 = () => (
   </div>
 );
 
-const Step3 = ({ isGoogleAuthEnabled }: { isGoogleAuthEnabled: boolean }) => (
+const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolean; authError?: string }) => (
     <div className="space-y-4">
         <div className="flex items-center gap-3">
             <CalendarCheck className="h-6 w-6 text-primary"/>
@@ -109,11 +110,21 @@ const Step3 = ({ isGoogleAuthEnabled }: { isGoogleAuthEnabled: boolean }) => (
         </div>
         <p className="text-sm text-muted-foreground">Connect your Google Calendar to get personalized health insights based on your schedule and to see your daily events on the dashboard.</p>
         
+        {authError && (
+          <Alert variant="destructive">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Authentication Failed</AlertTitle>
+            <AlertDescription>
+              {authError} If the error is a `redirect_uri_mismatch`, please ensure the URI in your Google Cloud Console matches your app's configuration exactly.
+            </AlertDescription>
+          </Alert>
+        )}
+
         {isGoogleAuthEnabled ? (
             <>
                 <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-8">
                      <Button asChild>
-                        <Link href="/api/auth/google">Connect Google Calendar</Link>
+                        <Link href="/api/auth/google">Try Connecting Again</Link>
                      </Button>
                 </div>
                 <p className="text-xs text-center text-muted-foreground">We only request read-only access to your calendar.</p>
