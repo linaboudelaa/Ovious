@@ -9,12 +9,15 @@ let model: string | undefined = undefined;
 // cause errors on the client.
 function configureServerSidePlugins() {
   const {googleAI} = require('@genkit-ai/googleai');
-  const nextPluginModule = require('@genkit-ai/next');
-  // Handle different module export conventions to robustly get the plugin function.
-  const next = nextPluginModule.next || nextPluginModule.default || nextPluginModule;
-
-  plugins.push(googleAI(), next());
+  plugins.push(googleAI());
   model = 'googleai/gemini-1.5-flash-latest';
+
+  // The 'next' plugin is only for the Next.js server environment.
+  // We check for a Next.js-specific environment variable to decide whether to load it.
+  if (process.env.NEXT_RUNTIME) {
+    const {next} = require('@genkit-ai/next');
+    plugins.push(next());
+  }
 }
 
 // This file is imported on both server and client, so we use this check
