@@ -9,7 +9,9 @@ let model: string | undefined = undefined;
 // cause errors on the client.
 function configureServerSidePlugins() {
   const {googleAI} = require('@genkit-ai/googleai');
-  const {next} = require('@genkit-ai/next');
+  const nextPluginModule = require('@genkit-ai/next');
+  // Handle different module export conventions to robustly get the plugin function.
+  const next = nextPluginModule.next || nextPluginModule.default || nextPluginModule;
 
   plugins.push(googleAI(), next());
   model = 'googleai/gemini-1.5-flash-latest';
