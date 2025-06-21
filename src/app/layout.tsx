@@ -3,8 +3,8 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'FeminaHealth AI',
-  description: 'A women’s health app for symptom management and AI-powered insights.',
+  title: 'ovious',
+  description: 'A health app for symptom management and AI-powered insights.',
 };
 
 export default function RootLayout({
