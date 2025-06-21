@@ -19,8 +19,8 @@ if (typeof window === 'undefined') {
     // and including this server-only module in the client build.
     const pluginName = '@genkit-ai/next';
     const nextPluginModule = require(pluginName);
-    // The plugin initializer is a named export 'next'.
-    plugins.push(nextPluginModule.next());
+    // The error "is not a function" suggests .next may be the plugin object itself.
+    plugins.push(nextPluginModule.next);
   }
 
   ai = genkit({
