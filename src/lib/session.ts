@@ -4,7 +4,6 @@ import { cookies } from 'next/headers';
 import { SignJWT, jwtVerify } from 'jose';
 
 const secretKey = process.env.SESSION_SECRET;
-const key = new TextEncoder().encode(secretKey);
 
 interface SessionPayload {
   accessToken: string;
@@ -12,7 +11,16 @@ interface SessionPayload {
   expires?: Date;
 }
 
+function getKey(): Uint8Array {
+    if (!secretKey) {
+      throw new Error('SESSION_SECRET environment variable is not set. Please add it to your .env file.');
+    }
+    return new TextEncoder().encode(secretKey);
+}
+
+
 export async function encrypt(payload: any) {
+  const key = getKey();
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -21,6 +29,7 @@ export async function encrypt(payload: any) {
 }
 
 export async function decrypt(input: string): Promise<any> {
+  const key = getKey();
   try {
     const { payload } = await jwtVerify(input, key, {
       algorithms: ['HS256'],
