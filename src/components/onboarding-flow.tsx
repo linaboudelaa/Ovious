@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CircleUserRound, HeartPulse, ShieldCheck, Check } from 'lucide-react';
+import { CircleUserRound, ShieldCheck, Check } from 'lucide-react';
+import { LogoIcon } from '@/components/logo-icon';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -38,7 +39,7 @@ export function OnboardingFlow() {
     <Card className="w-full max-w-lg shadow-2xl">
       <CardHeader>
         <div className="mb-4 flex justify-center">
-            <HeartPulse className="h-12 w-12 text-primary" />
+            <LogoIcon className="h-12 w-12" />
         </div>
         <CardTitle className="text-center font-headline text-2xl">Welcome to Ovious</CardTitle>
         <CardDescription className="text-center">Let's personalize your experience.</CardDescription>
@@ -86,7 +87,7 @@ const Step1 = () => (
 const Step2 = () => (
   <div className="space-y-4">
     <div className="flex items-center gap-3">
-        <HeartPulse className="h-6 w-6 text-primary"/>
+        <LogoIcon className="h-6 w-6"/>
         <h3 className="text-lg font-semibold">Cycle Information (Optional)</h3>
     </div>
     <p className="text-sm text-muted-foreground">If you track your cycle, let us know where you're at. You can skip this step.</p>
