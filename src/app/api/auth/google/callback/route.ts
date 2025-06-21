@@ -8,28 +8,28 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code');
   const errorParam = searchParams.get('error');
 
-  if (errorParam) {
-    const errorDescription = searchParams.get('error_description') || `Google authentication failed: ${errorParam}. Please try again.`;
+  const redirectWithError = (description: string) => {
     const url = new URL('/onboarding', request.nextUrl.origin);
     url.searchParams.set('error', 'auth_failed');
-    url.searchParams.set('error_description', errorDescription);
+    url.searchParams.set('error_description', description);
     return redirect(url.toString());
+  }
+
+  if (errorParam) {
+    const errorDescription = searchParams.get('error_description') || `Google authentication failed: ${errorParam}. Please try again.`;
+    return redirectWithError(errorDescription);
   }
 
   if (!code) {
-    const url = new URL('/onboarding', request.nextUrl.origin);
-    url.searchParams.set('error', 'auth_failed');
-    url.searchParams.set('error_description', 'Authorization code not found in Google response.');
-    return redirect(url.toString());
+    return redirectWithError('Authorization code not found in Google response.');
   }
 
-  const oauth2Client = await getGoogleOAuth2Client();
-
   try {
+    const oauth2Client = await getGoogleOAuth2Clien();
     const { tokens } = await oauth2Client.getToken(code);
     
     if (!tokens.access_token || !tokens.refresh_token) {
-        throw new Error('Failed to retrieve access or refresh token.');
+        throw new Error('Failed to retrieve access or refresh token from Google.');
     }
 
     await setSession({
@@ -37,22 +37,14 @@ export async function GET(request: NextRequest) {
       refreshToken: tokens.refresh_token,
     });
 
-    // Redirect user to the dashboard after successful authentication
     redirect('/dashboard');
 
   } catch (error: any) {
     console.error('Failed to exchange authorization code for tokens:', error);
     
-    const googleError = error?.response?.data;
+    // Pass Google's specific error message directly to the user
+    const googleErrorDescription = error?.response?.data?.error_description || error.message || 'An unknown error occurred during token exchange.';
 
-    // Combine error type and description for better client-side matching.
-    const errorKey = googleError?.error || 'auth_failed'; // e.g., 'access_denied'
-    const errorDescription = googleError?.error_description || 'An unknown error occurred.';
-    const combinedError = `${errorKey}: ${errorDescription}`;
-
-    const url = new URL('/onboarding', request.nextUrl.origin);
-    url.searchParams.set('error', 'auth_failed'); // Keep this generic for step logic
-    url.searchParams.set('error_description', combinedError); // Send the detailed, combined error string
-    return redirect(url.toString());
+    return redirectWithError(googleErrorDescription);
   }
 }

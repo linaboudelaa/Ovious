@@ -103,17 +103,6 @@ const Step2 = () => (
 );
 
 const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolean; authError?: string }) => {
-    let detailedError = authError;
-    let errorTitle = "Authentication Failed";
-    
-    if (authError?.includes('redirect_uri_mismatch')) {
-        errorTitle = "Redirect URI Mismatch";
-        detailedError = "The redirect URI in your request did not match the one authorized for the OAuth client. In the Google Cloud Console, under Credentials, ensure your 'Authorized redirect URIs' for your Web Client contains the exact value: http://localhost:9002/api/auth/google/callback";
-    } else if (authError?.includes('access_denied')) {
-        errorTitle = "Access Denied by Google";
-        detailedError = "Google has denied access. This usually happens for one of two reasons: 1) Your OAuth Consent Screen is in 'Testing' mode and your email is not in the 'Test users' list. 2) The Google Calendar API is not enabled for your project.";
-    }
-
     return (
     <div className="space-y-4">
         <div className="flex items-center gap-3">
@@ -125,9 +114,9 @@ const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolea
         {authError && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>{errorTitle}</AlertTitle>
+            <AlertTitle>Authentication Failed</AlertTitle>
             <AlertDescription>
-              {detailedError}
+              {authError}
             </AlertDescription>
           </Alert>
         )}
@@ -140,6 +129,17 @@ const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolea
                      </Button>
                 </div>
                 <p className="text-xs text-center text-muted-foreground">We only request read-only access to your calendar.</p>
+                <Alert className="mt-4">
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>Getting a 403 error?</AlertTitle>
+                  <AlertDescription>
+                    <p className="mb-2">If Google shows an "access_denied" or "app is blocked" error, check these two things in your Google Cloud Project:</p>
+                    <ol className="list-decimal list-inside space-y-1 text-xs">
+                      <li><strong>App is in "Testing" Mode:</strong> Go to the <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener noreferrer" className="underline font-semibold">OAuth consent screen</a>. If its status is "Testing", you MUST add your Google account email to the "Test users" list.</li>
+                      <li><strong>API Not Enabled:</strong> Go to the <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Google Calendar API page</a> and make sure it is enabled.</li>
+                    </ol>
+                  </AlertDescription>
+                </Alert>
             </>
         ) : (
             <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">

@@ -11,7 +11,6 @@ export async function GET() {
   const authorizationUrl = oauth2Client.generateAuthUrl({
     access_type: 'offline', // 'offline' gets a refresh token
     scope: scopes,
-    prompt: 'consent', // Force consent screen to get a refresh token every time
   });
 
   // Redirect the user to the authorization URL
