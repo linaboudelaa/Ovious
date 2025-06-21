@@ -26,7 +26,9 @@ export type PersonalizedHealthTipsInput = z.infer<
 >;
 
 const PersonalizedHealthTipsOutputSchema = z.object({
-  recommendation: z.string().describe('The tailored health recommendation.'),
+  recommendations: z
+    .array(z.string())
+    .describe('A list of tailored health recommendations as bullet points.'),
 });
 export type PersonalizedHealthTipsOutput = z.infer<
   typeof PersonalizedHealthTipsOutputSchema
@@ -49,7 +51,7 @@ const prompt = ai.definePrompt({
   Calendar Events: {{{calendarEvents}}}
   Weather Data: {{{weatherData}}}
 
-  Based on this information, provide a tailored health recommendation to the user.
+  Based on this information, provide a list of tailored health recommendations to the user in bullet points.
   `,
 });
 

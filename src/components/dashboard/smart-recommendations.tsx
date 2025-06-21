@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 
 export function SmartRecommendations() {
-  const [recommendation, setRecommendation] = useState<PersonalizedHealthTipsOutput | null>(null);
+  const [recommendations, setRecommendations] = useState<PersonalizedHealthTipsOutput | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -21,10 +21,10 @@ export function SmartRecommendations() {
       };
       try {
         const result = await personalizedHealthTips(mockInput);
-        setRecommendation(result);
+        setRecommendations(result);
       } catch (error) {
         console.error("Failed to get health tips:", error);
-        setRecommendation({ recommendation: "Could not load recommendations at this time. Please try again later." });
+        setRecommendations({ recommendations: ["Could not load recommendations at this time. Please try again later."] });
       } finally {
         setLoading(false);
       }
@@ -49,12 +49,17 @@ export function SmartRecommendations() {
         {loading ? (
           <div className="space-y-2">
             <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
           </div>
         ) : (
           <div className="flex items-start gap-3 text-primary-foreground/90">
              <Bot className="h-5 w-5 mt-1 shrink-0 text-primary"/>
-            <p className="text-sm md:text-base">{recommendation?.recommendation}</p>
+             <ul className="space-y-2 list-disc pl-5 text-sm md:text-base">
+                {recommendations?.recommendations?.map((tip, index) => (
+                    <li key={index}>{tip}</li>
+                ))}
+            </ul>
           </div>
         )}
       </CardContent>
