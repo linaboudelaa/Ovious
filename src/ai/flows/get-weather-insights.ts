@@ -36,8 +36,8 @@ const prompt = ai.definePrompt({
     name: 'weatherInsightPrompt',
     model: 'googleai/gemini-1.5-flash-latest',
     input: { schema: z.object({ weatherJson: z.string() }) },
-    output: { schema: z.object({ insight: z.string().describe('A short, health-related insight based on the weather for a women\'s health app.') }) },
-    prompt: `Based on the following weather data (JSON), provide a single, short, practical, and empathetic health-related insight for a user of a women's health app. For example, if it's hot and sunny, suggest hydration and sunscreen. If it's cold and rainy, suggest indoor exercises or a warm bath.
+    output: { schema: z.object({ insight: z.string().describe('A short, health-related insight based on the weather for a health app.') }) },
+    prompt: `Based on the following weather data (JSON), provide a single, short, practical, and empathetic health-related insight for a user of a health app. For example, if it's hot and sunny, suggest hydration and sunscreen. If it's cold and rainy, suggest indoor exercises or a warm bath.
 
 Weather Data:
 {{{weatherJson}}}

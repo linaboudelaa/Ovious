@@ -12,7 +12,7 @@
 import {ai} from '@/ai/genkit';
 import { getCalendarEventsTool } from '@/ai/tools/calendar-tool';
 import { getWeatherTool } from '@/ai/tools/weather-tool';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const PersonalizedHealthTipsInputSchema = z.object({
   symptoms: z
@@ -45,7 +45,7 @@ const prompt = ai.definePrompt({
   tools: [getCalendarEventsTool, getWeatherTool],
   input: {schema: PersonalizedHealthTipsInputSchema},
   output: {schema: PersonalizedHealthTipsOutputSchema},
-  prompt: `You are a health and wellness advisor for a women's health app. Your goal is to provide personalized, actionable health recommendations.
+  prompt: `You are a health and wellness advisor for a health app. Your goal is to provide personalized, actionable health recommendations.
 
   Analyze the user's logged symptoms. If needed, use the available tools to fetch additional context like the user's calendar events for today (to understand their schedule) and the current weather for their location (to understand their environment).
   

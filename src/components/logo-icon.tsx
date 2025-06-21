@@ -6,7 +6,7 @@ export function LogoIcon({ className }: { className?: string }) {
   return (
     <Image
       src={LogoImage}
-      alt="FeminaHealth AI Logo"
+      alt="Ovious Logo"
       width={64}
       height={64}
       className={cn("h-8 w-8", className)}

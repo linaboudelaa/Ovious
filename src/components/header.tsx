@@ -8,7 +8,7 @@ export function Header() {
         <Link href="/dashboard" className="flex items-center gap-2">
           <LogoIcon className="h-7 w-7" />
           <span className="text-xl font-bold text-primary-foreground font-headline tracking-tight">
-            FeminaHealth AI
+            Ovious
           </span>
         </Link>
       </div>
