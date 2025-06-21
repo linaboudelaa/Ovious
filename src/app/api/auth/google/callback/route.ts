@@ -9,16 +9,17 @@ export async function GET(request: NextRequest) {
   const errorParam = searchParams.get('error');
 
   if (errorParam) {
+    const errorDescription = searchParams.get('error_description') || `Google authentication failed: ${errorParam}. Please try again.`;
     const url = new URL('/onboarding', request.nextUrl.origin);
     url.searchParams.set('error', 'auth_failed');
-    url.searchParams.set('error_description', `Google authentication failed: ${errorParam}. Please try again.`);
+    url.searchParams.set('error_description', errorDescription);
     return redirect(url.toString());
   }
 
   if (!code) {
     const url = new URL('/onboarding', request.nextUrl.origin);
     url.searchParams.set('error', 'auth_failed');
-    url.search_params.set('error_description', 'Authorization code not found in Google response.');
+    url.searchParams.set('error_description', 'Authorization code not found in Google response.');
     return redirect(url.toString());
   }
 
@@ -41,10 +42,17 @@ export async function GET(request: NextRequest) {
 
   } catch (error: any) {
     console.error('Failed to exchange authorization code for tokens:', error);
-    const errorDescription = error?.response?.data?.error_description || 'An unknown error occurred. Please check your Google API configuration and try again.';
+    
+    const googleError = error?.response?.data;
+
+    // Combine error type and description for better client-side matching.
+    const errorKey = googleError?.error || 'auth_failed'; // e.g., 'access_denied'
+    const errorDescription = googleError?.error_description || 'An unknown error occurred.';
+    const combinedError = `${errorKey}: ${errorDescription}`;
+
     const url = new URL('/onboarding', request.nextUrl.origin);
-    url.searchParams.set('error', 'auth_failed');
-    url.searchParams.set('error_description', errorDescription);
+    url.searchParams.set('error', 'auth_failed'); // Keep this generic for step logic
+    url.searchParams.set('error_description', combinedError); // Send the detailed, combined error string
     return redirect(url.toString());
   }
 }
