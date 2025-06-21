@@ -1,4 +1,3 @@
-// src/ai/flows/personalized-health-tips.ts
 'use server';
 
 /**
@@ -42,20 +41,21 @@ export async function personalizedHealthTips(
 const prompt = ai.definePrompt({
   name: 'personalizedHealthTipsPrompt',
   model: 'googleai/gemini-1.5-flash-latest',
-  tools: [getCalendarEventsTool, getWeatherTool],
-  input: {schema: PersonalizedHealthTipsInputSchema},
+  input: {schema: z.object({
+    symptoms: z.string(),
+    weather: z.string(),
+    calendar: z.string(),
+  })},
   output: {schema: PersonalizedHealthTipsOutputSchema},
   prompt: `You are a health and wellness advisor for a health app. Your goal is to provide personalized, actionable health recommendations.
 
-  Analyze the user's logged symptoms. If needed, use the available tools to fetch additional context like the user's calendar events for today (to understand their schedule) and the current weather for their location (to understand their environment).
-  
-  Synthesize all this information to generate a list of tailored health recommendations. Make the advice practical and empathetic.
+  Synthesize the following information to generate a list of tailored health recommendations. Make the advice practical and empathetic.
+
+  - User's logged symptoms: {{{symptoms}}}
+  - Today's schedule: {{{calendar}}}
+  - Current weather: {{{weather}}}
 
   IMPORTANT: Your response must be a valid JSON object that strictly adheres to the output schema. Do not include any introductory text, markdown formatting, or any content outside of the JSON structure.
-
-  Data:
-  - Symptoms: {{{symptoms}}}
-  - Location for weather lookup: {{{location}}}
   `,
 });
 
@@ -65,8 +65,23 @@ const personalizedHealthTipsFlow = ai.defineFlow(
     inputSchema: PersonalizedHealthTipsInputSchema,
     outputSchema: PersonalizedHealthTipsOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
+  async ({symptoms, location}) => {
+    // Manually call tools to gather context
+    const weather = await getWeatherTool({ location });
+    const calendar = await getCalendarEventsTool({});
+    
+    // Call the prompt with all context gathered
+    const {output} = await prompt({
+        symptoms,
+        weather,
+        calendar,
+    });
+    
+    if (!output) {
+      console.error('AI failed to generate valid JSON output for personalized health tips.');
+      throw new Error("The AI failed to generate a valid response.");
+    }
+
+    return output;
   }
 );
