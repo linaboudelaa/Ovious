@@ -8,8 +8,11 @@ function createServerAi() {
   const {googleAI} = require('@genkit-ai/googleai');
   const plugins: (Plugin<any> | Promise<Plugin<any>>)[] = [googleAI()];
 
+  // The @genkit-ai/next plugin should only be loaded in a Next.js server environment.
   if (process.env.NEXT_RUNTIME) {
-    const nextPlugin = require('@genkit-ai/next').default;
+    // We are being very explicit here to avoid issues with the bundler.
+    const nextPluginModule = require('@genkit-ai/next');
+    const nextPlugin = nextPluginModule.default;
     plugins.push(nextPlugin());
   }
 
@@ -23,7 +26,8 @@ function createClientAi() {
   return genkit();
 }
 
-// By using a ternary operator based on the environment, we ensure that
-// only the correct initialization function is ever called.
+// By using a conditional check on `window`, we ensure that only the correct
+// initialization function is ever called, preventing server-only code
+// from being included in the client bundle.
 export const ai =
   typeof window === 'undefined' ? createServerAi() : createClientAi();
