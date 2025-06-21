@@ -18,7 +18,7 @@ export const getWeatherTool = ai.defineTool(
   },
   async ({ location }) => {
     try {
-      const weather = await getWeather(location);
+      const weather = await getWeather({ location });
       if ('error' in weather) {
         return `Could not retrieve weather: ${weather.error}`;
       }

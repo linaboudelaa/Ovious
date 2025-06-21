@@ -3,7 +3,8 @@
  * @fileOverview A service for fetching data from the OpenWeatherMap API.
  */
 
-interface WeatherData {
+export interface WeatherData {
+    name: string; // The name of the city
     weather: {
         description: string;
     }[];
@@ -17,32 +18,37 @@ interface WeatherError {
     error: string;
 }
 
+type WeatherInput = { location: string } | { lat: number; lon: number };
+
 /**
- * Fetches current weather for a given location.
- * @param location The city name to fetch weather for.
+ * Fetches current weather for a given location (by city name or coordinates).
+ * @param input An object containing either a `location` string or `lat` and `lon` numbers.
  * @returns A promise that resolves to the weather data or an error object.
  */
-export async function getWeather(location: string): Promise<WeatherData | WeatherError> {
+export async function getWeather(input: WeatherInput): Promise<WeatherData | WeatherError> {
     const apiKey = process.env.OPENWEATHER_API_KEY;
 
     if (!apiKey) {
         console.error('OpenWeatherMap API key is missing.');
-        // Return an error object instead of throwing to prevent server crashes on startup.
         return { error: 'OpenWeatherMap API key is not configured.' };
     }
 
-    const url = `https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${apiKey}&units=metric`;
+    const url = 'location' in input
+        ? `https://api.openweathermap.org/data/2.5/weather?q=${input.location}&appid=${apiKey}&units=metric`
+        : `https://api.openweathermap.org/data/2.5/weather?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
 
     try {
         const response = await fetch(url);
         const data = await response.json();
 
         if (!response.ok) {
+            const locationIdentifier = 'location' in input ? `"${input.location}"` : `the specified coordinates`;
             console.error(`OpenWeatherMap API error: ${data.message}`);
-            return { error: `Could not find weather for "${location}". Please check the city name.` };
+            return { error: `Could not find weather for ${locationIdentifier}. Please check the location.` };
         }
         
         const weatherData: WeatherData = {
+            name: data.name,
             weather: data.weather,
             main: data.main
         };

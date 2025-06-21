@@ -13,11 +13,13 @@ import { getWeather } from '@/services/weather';
 import { z } from 'genkit';
 
 const GetWeatherInsightsInputSchema = z.object({
-  location: z.string().describe('The city name for which to get weather.'),
+  lat: z.number().describe("The latitude for the location."),
+  lon: z.number().describe("The longitude for the location."),
 });
 export type GetWeatherInsightsInput = z.infer<typeof GetWeatherInsightsInputSchema>;
 
 const GetWeatherInsightsOutputSchema = z.object({
+    location: z.string().describe('The name of the location for the weather data.'),
     temperature: z.number().describe('The current temperature in Celsius.'),
     description: z.string().describe('A brief description of the weather (e.g., "clear sky").'),
     humidity: z.number().describe('The current humidity percentage.'),
@@ -51,12 +53,12 @@ const getWeatherInsightsFlow = ai.defineFlow(
     inputSchema: GetWeatherInsightsInputSchema,
     outputSchema: GetWeatherInsightsOutputSchema,
   },
-  async ({ location }) => {
+  async ({ lat, lon }) => {
     try {
-        const weatherData = await getWeather(location);
+        const weatherData = await getWeather({ lat, lon });
 
         if ('error' in weatherData) {
-            return { temperature: 0, description: '', humidity: 0, insight: '', error: weatherData.error };
+            return { location: 'Unknown', temperature: 0, description: '', humidity: 0, insight: '', error: weatherData.error };
         }
 
         const { output } = await prompt({ weatherJson: JSON.stringify(weatherData) });
@@ -66,6 +68,7 @@ const getWeatherInsightsFlow = ai.defineFlow(
         }
 
         return {
+            location: weatherData.name,
             temperature: weatherData.main.temp,
             description: weatherData.weather[0].description,
             humidity: weatherData.main.humidity,
@@ -77,9 +80,9 @@ const getWeatherInsightsFlow = ai.defineFlow(
         const errorMessage = (e as Error).message;
         // Check for API key error specifically
         if (errorMessage.includes('API key')) {
-            return { temperature: 0, description: '', humidity: 0, insight: '', error: 'OpenWeatherMap API key is not configured.' };
+            return { location: 'Unknown', temperature: 0, description: '', humidity: 0, insight: '', error: 'OpenWeatherMap API key is not configured.' };
         }
-        return { temperature: 0, description: '', humidity: 0, insight: '', error: `Could not retrieve weather for ${location}.` };
+        return { location: 'Unknown', temperature: 0, description: '', humidity: 0, insight: '', error: `Could not retrieve weather for your location.` };
     }
   }
 );
