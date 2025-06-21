@@ -11,13 +11,14 @@
 
 import {ai} from '@/ai/genkit';
 import { getCalendarEventsTool } from '@/ai/tools/calendar-tool';
+import { getWeatherTool } from '@/ai/tools/weather-tool';
 import {z} from 'genkit';
 
 const PersonalizedHealthTipsInputSchema = z.object({
   symptoms: z
     .string()
     .describe('The symptoms logged by the user, comma separated.'),
-  weatherData: z.string().describe('The current weather data.'),
+  location: z.string().describe("The user's current location (city name)."),
 });
 export type PersonalizedHealthTipsInput = z.infer<
   typeof PersonalizedHealthTipsInputSchema
@@ -41,18 +42,18 @@ export async function personalizedHealthTips(
 const prompt = ai.definePrompt({
   name: 'personalizedHealthTipsPrompt',
   model: 'googleai/gemini-1.5-flash-latest',
-  tools: [getCalendarEventsTool],
+  tools: [getCalendarEventsTool, getWeatherTool],
   input: {schema: PersonalizedHealthTipsInputSchema},
   output: {schema: PersonalizedHealthTipsOutputSchema},
-  prompt: `You are a health and wellness advisor. Your goal is to provide personalized, actionable health recommendations based on various data points about the user.
+  prompt: `You are a health and wellness advisor for a women's health app. Your goal is to provide personalized, actionable health recommendations.
 
-  Analyze the user's logged symptoms and the current weather. If needed, use the available tools to fetch additional context, like the user's calendar events for today, to understand their schedule and stress levels.
+  Analyze the user's logged symptoms. If needed, use the available tools to fetch additional context like the user's calendar events for today (to understand their schedule) and the current weather for their location (to understand their environment).
   
   Synthesize all this information to generate a list of tailored health recommendations as bullet points. Make the advice practical and empathetic.
 
   Data:
   - Symptoms: {{{symptoms}}}
-  - Weather: {{{weatherData}}}
+  - Location for weather lookup: {{{location}}}
   `,
 });
 

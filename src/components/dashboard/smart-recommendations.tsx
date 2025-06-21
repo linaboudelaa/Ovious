@@ -13,17 +13,18 @@ export function SmartRecommendations() {
   useEffect(() => {
     async function getTips() {
       setLoading(true);
-      // Calendar events are now fetched by the AI tool.
+      // In a real app, location would come from user settings or browser API.
+      // The AI will use this location to fetch weather via a tool.
       const mockInput = {
         symptoms: 'Logged fatigue twice, bloating once in the last week.',
-        weatherData: 'Low pressure system moving in, expect rain and cooler temperatures.',
+        location: 'London',
       };
       try {
         const result = await personalizedHealthTips(mockInput);
         setRecommendations(result);
       } catch (error) {
         console.error("Failed to get health tips:", error);
-        setRecommendations({ recommendations: ["Could not load recommendations at this time. Please try again later."] });
+        setRecommendations({ recommendations: ["Could not load recommendations at this time. This may be due to a missing OpenWeatherMap API key in the .env file."] });
       } finally {
         setLoading(false);
       }
