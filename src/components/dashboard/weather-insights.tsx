@@ -15,16 +15,11 @@ export function WeatherInsights() {
   const [weatherState, setWeatherState] = useState<WeatherState>({ status: 'loading' });
 
   useEffect(() => {
-    if (!navigator.geolocation) {
-      setWeatherState({ status: 'error', message: 'Geolocation is not supported by your browser.' });
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
+    async function fetchWeather() {
+        // Use mock coordinates as browser geolocation is not used in this sample.
+        const mockCoords = { lat: 51.5074, lon: -0.1278 }; // London coordinates
         try {
-          const result = await getWeatherInsights({ lat: latitude, lon: longitude });
+          const result = await getWeatherInsights(mockCoords);
           if (result.error) {
               setWeatherState({ status: 'error', message: result.error });
           } else {
@@ -34,16 +29,9 @@ export function WeatherInsights() {
           console.error(error);
           setWeatherState({ status: 'error', message: 'Failed to fetch weather insights.' });
         }
-      },
-      (error) => {
-        let message = 'Could not get your location.';
-        if (error.code === error.PERMISSION_DENIED) {
-          message = 'Location access was denied. Please enable it in your browser settings to see weather insights.';
-        }
-        setWeatherState({ status: 'error', message });
-      }
-    );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    }
+    
+    fetchWeather();
   }, []); // Run once on mount
 
 
@@ -53,7 +41,7 @@ export function WeatherInsights() {
             return (
                 <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
                     <Loader2 className="h-8 w-8 animate-spin text-accent" />
-                    <p className="text-muted-foreground">Fetching your local weather...</p>
+                    <p className="text-muted-foreground">Fetching local weather...</p>
                 </div>
             );
         case 'error':
@@ -112,8 +100,8 @@ export function WeatherInsights() {
             <Cloudy className="h-6 w-6 text-accent" />
           </div>
           <div>
-            <CardTitle className="font-headline text-xl">Your Local Weather</CardTitle>
-            <CardDescription>Using your current location</CardDescription>
+            <CardTitle className="font-headline text-xl">Local Weather</CardTitle>
+            <CardDescription>Based on a sample location</CardDescription>
           </div>
         </div>
       </CardHeader>

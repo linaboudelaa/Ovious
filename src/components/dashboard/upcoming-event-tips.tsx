@@ -17,11 +17,11 @@ export function UpcomingEventTips() {
   const [state, setState] = useState<State>({ status: 'loading' });
 
   useEffect(() => {
-    
-    async function fetchTips(coords: GeolocationCoordinates) {
+    async function fetchTips() {
+        // Use mock coordinates as browser geolocation is not used in this sample.
+        const mockCoords = { lat: 51.5074, lon: -0.1278 }; // London coordinates
         try {
-            const { latitude, longitude } = coords;
-            const result = await getUpcomingEventTips({ lat: latitude, lon: longitude });
+            const result = await getUpcomingEventTips(mockCoords);
             setState({ status: 'success', data: result });
         } catch (error) {
             console.error("Failed to get event tips:", error);
@@ -34,24 +34,7 @@ export function UpcomingEventTips() {
         }
     }
     
-    if (!navigator.geolocation) {
-        setState({ status: 'error', message: 'Geolocation is not supported by your browser.' });
-        return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-        (position) => {
-            fetchTips(position.coords);
-        },
-        (error) => {
-            let message = 'Could not get your location to provide event tips.';
-            if (error.code === error.PERMISSION_DENIED) {
-              message = 'Location access was denied. Tips cannot be personalized to your weather.';
-            }
-            setState({ status: 'error', message });
-        }
-    );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    fetchTips();
   }, []);
 
   const renderContent = () => {
@@ -91,7 +74,14 @@ export function UpcomingEventTips() {
             const { eventTitle, eventTime, tips, hasEvent } = state.data;
             return (
                 <div>
-                    <div className="mb-4">
+                     <Alert className="mb-4">
+                        <Info className="h-4 w-4" />
+                        <AlertTitle>Developer Note</AlertTitle>
+                        <AlertDescription>
+                            This component uses sample calendar data and a fixed location (London) for weather to demonstrate functionality.
+                        </AlertDescription>
+                    </Alert>
+                    <div className="mt-4">
                         <p className={`font-bold text-lg ${!hasEvent ? 'text-muted-foreground' : 'text-primary'}`}>{eventTitle}</p>
                         <p className="text-sm text-muted-foreground">{eventTime}</p>
                     </div>
