@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CircleUserRound, HeartPulse, CalendarCheck, ShieldCheck, Check } from 'lucide-react';
+import { CircleUserRound, HeartPulse, CalendarCheck, ShieldCheck, Check, AlertTriangle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,7 +22,7 @@ const conditions = [
 
 const totalSteps = 4;
 
-export function OnboardingFlow() {
+export function OnboardingFlow({ isGoogleAuthEnabled }: { isGoogleAuthEnabled: boolean }) {
   const [step, setStep] = useState(1);
   const router = useRouter();
 
@@ -50,7 +50,7 @@ export function OnboardingFlow() {
       <CardContent>
         {step === 1 && <Step1 />}
         {step === 2 && <Step2 />}
-        {step === 3 && <Step3 />}
+        {step === 3 && <Step3 isGoogleAuthEnabled={isGoogleAuthEnabled} />}
         {step === 4 && <Step4 />}
       </CardContent>
       <CardFooter className="flex justify-between">
@@ -101,19 +101,32 @@ const Step2 = () => (
   </div>
 );
 
-const Step3 = () => (
+const Step3 = ({ isGoogleAuthEnabled }: { isGoogleAuthEnabled: boolean }) => (
     <div className="space-y-4">
         <div className="flex items-center gap-3">
             <CalendarCheck className="h-6 w-6 text-primary"/>
             <h3 className="text-lg font-semibold">Connect Your Calendar</h3>
         </div>
         <p className="text-sm text-muted-foreground">Connect your Google Calendar to get personalized health insights based on your schedule and to see your daily events on the dashboard.</p>
-        <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-8">
-             <Button asChild>
-                <Link href="/api/auth/google">Connect Google Calendar</Link>
-             </Button>
-        </div>
-        <p className="text-xs text-center text-muted-foreground">We only request read-only access to your calendar.</p>
+        
+        {isGoogleAuthEnabled ? (
+            <>
+                <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-8">
+                     <Button asChild>
+                        <Link href="/api/auth/google">Connect Google Calendar</Link>
+                     </Button>
+                </div>
+                <p className="text-xs text-center text-muted-foreground">We only request read-only access to your calendar.</p>
+            </>
+        ) : (
+            <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
+                <AlertTriangle className="mx-auto h-8 w-8 text-destructive mb-2" />
+                <h4 className="font-semibold text-destructive">Configuration Needed</h4>
+                <p className="text-sm text-destructive/90">
+                    The developer needs to add Google API credentials to the project's .env file to enable this feature.
+                </p>
+            </div>
+        )}
     </div>
 );
 
