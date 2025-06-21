@@ -27,7 +27,7 @@ export type PersonalizedHealthTipsInput = z.infer<
 const PersonalizedHealthTipsOutputSchema = z.object({
   recommendations: z
     .array(z.string())
-    .describe('A list of tailored health recommendations as bullet points.'),
+    .describe('A list of tailored health recommendations.'),
 });
 export type PersonalizedHealthTipsOutput = z.infer<
   typeof PersonalizedHealthTipsOutputSchema
@@ -49,7 +49,9 @@ const prompt = ai.definePrompt({
 
   Analyze the user's logged symptoms. If needed, use the available tools to fetch additional context like the user's calendar events for today (to understand their schedule) and the current weather for their location (to understand their environment).
   
-  Synthesize all this information to generate a list of tailored health recommendations as bullet points. Make the advice practical and empathetic.
+  Synthesize all this information to generate a list of tailored health recommendations. Make the advice practical and empathetic.
+
+  IMPORTANT: Your response must be a valid JSON object that strictly adheres to the output schema. Do not include any introductory text, markdown formatting, or any content outside of the JSON structure.
 
   Data:
   - Symptoms: {{{symptoms}}}
