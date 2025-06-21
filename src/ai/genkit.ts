@@ -19,8 +19,14 @@ if (typeof window === 'undefined') {
     // and including this server-only module in the client build.
     const pluginName = '@genkit-ai/next';
     const nextPluginModule = require(pluginName);
-    // The error "is not a function" suggests .next may be the plugin object itself.
-    plugins.push(nextPluginModule.next);
+
+    // The 'next' factory function can be a named export or nested under `default`
+    // due to CJS/ESM interop issues.
+    const factory = nextPluginModule.next || (nextPluginModule.default?.next);
+
+    if (typeof factory === 'function') {
+      plugins.push(factory());
+    }
   }
 
   ai = genkit({
