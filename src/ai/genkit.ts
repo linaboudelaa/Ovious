@@ -14,7 +14,10 @@ if (typeof window === 'undefined') {
 
   // The @genkit-ai/next plugin should only be loaded in a Next.js server environment.
   if (process.env.NEXT_RUNTIME) {
-    const nextPlugin = require('@genkit-ai/next').default;
+    // This dynamic require prevents the bundler from statically analyzing
+    // and including this server-only module in the client build.
+    const pluginName = '@genkit-ai/next';
+    const nextPlugin = require(pluginName).default;
     plugins.push(nextPlugin());
   }
 
