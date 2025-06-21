@@ -15,7 +15,7 @@ export function LogoIcon({ className }: { className?: string }) {
       />
       <path
         d="M84,40 C89.52,40 94,44.48 94,50 C94,59.21 85.6,65.79 84,67 C82.4,65.79 74,59.21 74,50 C74,44.48 78.48,40 84,40 Z"
-        fill="#F9A8D4"
+        fill="hsl(var(--accent))"
         stroke="none"
       />
     </svg>
