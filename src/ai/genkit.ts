@@ -7,9 +7,6 @@ let ai: any;
 if (typeof window === 'undefined') {
   // This is the server-side initialization.
   // All requires are safely contained in this block.
-  const {config} = require('dotenv');
-  config();
-
   const {googleAI} = require('@genkit-ai/googleai');
   const plugins: (Plugin<any> | Promise<Plugin<any>>)[] = [googleAI()];
 
