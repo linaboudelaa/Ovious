@@ -22,15 +22,30 @@ const ImageDiagnosisInputSchema = z.object({
 });
 export type ImageDiagnosisInput = z.infer<typeof ImageDiagnosisInputSchema>;
 
-const ImageDiagnosisOutputSchema = z.object({
+const SingleDiagnosisSchema = z.object({
   condition: z.string().describe('Potential condition classification.'),
-  confidence: z.number().describe('Confidence level of the classification (0-1).'),
+  confidence: z
+    .number()
+    .describe('Confidence level of the classification (0-1).'),
   firstAidAdvice: z.string().describe('First-aid advice for the condition.'),
-  whenToSeeDoctor: z.string().describe('Recommendations on when to consult a doctor.'),
+  whenToSeeDoctor: z
+    .string()
+    .describe('Recommendations on when to consult a doctor.'),
+});
+
+const ImageDiagnosisOutputSchema = z.object({
+  diagnoses: z
+    .array(SingleDiagnosisSchema)
+    .max(2)
+    .describe(
+      'A list of up to two potential diagnoses for the skin condition, ordered by likelihood.'
+    ),
 });
 export type ImageDiagnosisOutput = z.infer<typeof ImageDiagnosisOutputSchema>;
 
-export async function imageDiagnosis(input: ImageDiagnosisInput): Promise<ImageDiagnosisOutput> {
+export async function imageDiagnosis(
+  input: ImageDiagnosisInput
+): Promise<ImageDiagnosisOutput> {
   return imageDiagnosisFlow(input);
 }
 
@@ -40,8 +55,8 @@ const prompt = ai.definePrompt({
   output: {schema: ImageDiagnosisOutputSchema},
   prompt: `You are an AI assistant specializing in image-based diagnosis of skin conditions.
 
-  Analyze the provided image and provide potential condition classifications, first-aid advice, and recommendations on when to see a doctor.
-  Respond with a confidence level (0-1) for the condition classification.
+  Analyze the provided image and provide a list of up to two potential condition classifications, ordered from most likely to least likely. For each condition, provide first-aid advice, and recommendations on when to see a doctor.
+  Respond with a confidence level (0-1) for each condition classification.
 
   Image: {{media url=photoDataUri}}
   `,

@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export function ImageDiagnosisTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -135,23 +136,53 @@ const LoadingState = () => (
 )
 
 const ResultsDisplay = ({ result }: { result: ImageDiagnosisOutput }) => (
-    <div className="space-y-6">
-        <div>
-            <h3 className="font-semibold text-lg flex items-center gap-2"><Stethoscope className="text-primary"/> Potential Condition</h3>
-            <p className="text-2xl font-bold font-headline text-primary">{result.condition}</p>
-            <div className="flex items-center gap-2 mt-1">
-                <Label>Confidence:</Label>
-                <Progress value={result.confidence * 100} className="w-40" />
-                <span>{Math.round(result.confidence * 100)}%</span>
-            </div>
+    <div className="space-y-4">
+      {result.diagnoses && result.diagnoses.length > 0 ? (
+        <>
+          <Tabs defaultValue="condition-0" className="w-full">
+            <TabsList className={`grid w-full ${result.diagnoses.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+              {result.diagnoses.map((_diag, index) => (
+                <TabsTrigger key={`trigger-${index}`} value={`condition-${index}`}>
+                  Potential Condition {index + 1}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            {result.diagnoses.map((diag, index) => (
+              <TabsContent key={`content-${index}`} value={`condition-${index}`}>
+                <div className="space-y-6 pt-4">
+                    <div>
+                        <h3 className="font-semibold text-lg flex items-center gap-2"><Stethoscope className="text-primary"/> Classification</h3>
+                        <p className="text-2xl font-bold font-headline text-primary">{diag.condition}</p>
+                        <div className="flex items-center gap-2 mt-1">
+                            <Label>Confidence:</Label>
+                            <Progress value={diag.confidence * 100} className="w-40" />
+                            <span>{Math.round(diag.confidence * 100)}%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 className="font-semibold text-lg flex items-center gap-2"><Lightbulb className="text-primary"/> First-Aid Advice</h3>
+                        <p className="text-sm text-muted-foreground">{diag.firstAidAdvice}</p>
+                    </div>
+                    <div>
+                        <h3 className="font-semibold text-lg flex items-center gap-2"><Info className="text-primary"/> When to See a Doctor</h3>
+                        <p className="text-sm text-muted-foreground">{diag.whenToSeeDoctor}</p>
+                    </div>
+                </div>
+              </TabsContent>
+            ))}
+          </Tabs>
+          <Alert variant="default" className="bg-amber-100/50 border-amber-200/60 text-amber-900 dark:bg-amber-900/20 dark:border-amber-800/60 dark:text-amber-100">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Important Note</AlertTitle>
+            <AlertDescription>
+                The conditions listed are potential matches based on AI analysis. It is crucial to consult with a qualified doctor for an accurate diagnosis and treatment plan.
+            </AlertDescription>
+          </Alert>
+        </>
+      ) : (
+        <div className="text-center text-muted-foreground py-10">
+            <p>No potential conditions could be identified from the image.</p>
         </div>
-         <div>
-            <h3 className="font-semibold text-lg flex items-center gap-2"><Lightbulb className="text-primary"/> First-Aid Advice</h3>
-            <p className="text-sm text-muted-foreground">{result.firstAidAdvice}</p>
-        </div>
-         <div>
-            <h3 className="font-semibold text-lg flex items-center gap-2"><Info className="text-primary"/> When to See a Doctor</h3>
-            <p className="text-sm text-muted-foreground">{result.whenToSeeDoctor}</p>
-        </div>
+      )}
     </div>
 )
