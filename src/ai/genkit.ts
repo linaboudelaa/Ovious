@@ -18,8 +18,9 @@ if (typeof window === 'undefined') {
     // This dynamic require prevents the bundler from statically analyzing
     // and including this server-only module in the client build.
     const pluginName = '@genkit-ai/next';
-    const nextPlugin = require(pluginName);
-    plugins.push(nextPlugin());
+    const nextPluginModule = require(pluginName);
+    // The plugin initializer is a named export 'next'.
+    plugins.push(nextPluginModule.next());
   }
 
   ai = genkit({
