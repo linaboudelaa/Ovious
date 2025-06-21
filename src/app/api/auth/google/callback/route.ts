@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     return new Response('Authorization code not found.', { status: 400 });
   }
 
-  const oauth2Client = getGoogleOAuth2Client();
+  const oauth2Client = await getGoogleOAuth2Client();
 
   try {
     const { tokens } = await oauth2Client.getToken(code);

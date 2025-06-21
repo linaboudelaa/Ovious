@@ -1,8 +1,8 @@
 import { getGoogleOAuth2Client } from '@/services/google-client';
 import { redirect } from 'next/navigation';
 
-export function GET() {
-  const oauth2Client = getGoogleOAuth2Client();
+export async function GET() {
+  const oauth2Client = await getGoogleOAuth2Client();
 
   // Define the scopes required for accessing the calendar
   const scopes = ['https://www.googleapis.com/auth/calendar.readonly'];

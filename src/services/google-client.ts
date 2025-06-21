@@ -11,7 +11,7 @@ import { getSession } from '@/lib/session';
  * This client is used to initiate the OAuth flow and exchange tokens.
  * @returns A configured OAuth2Client instance.
  */
-export function getGoogleOAuth2Client() {
+export async function getGoogleOAuth2Client() {
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
   if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
@@ -40,7 +40,7 @@ export async function getUserAuthenticatedClient() {
     return null;
   }
 
-  const oauth2Client = getGoogleOAuth2Client();
+  const oauth2Client = await getGoogleOAuth2Client();
   oauth2Client.setCredentials({
     access_token: session.accessToken,
     refresh_token: session.refreshToken,
