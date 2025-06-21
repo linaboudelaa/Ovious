@@ -10,7 +10,7 @@ import { getSession } from '@/lib/session';
  * Returns the status of Google API configuration from environment variables.
  * @returns An object with the configuration status and the credentials.
  */
-export function getGoogleAuthConfig() {
+export async function getGoogleAuthConfig() {
   const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } = process.env;
 
   const isConfigured = !!(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET && GOOGLE_REDIRECT_URI);
@@ -30,7 +30,7 @@ export function getGoogleAuthConfig() {
  * @returns A configured OAuth2Client instance.
  */
 export async function getGoogleOAuth2Client() {
-  const config = getGoogleAuthConfig();
+  const config = await getGoogleAuthConfig();
 
   if (!config.isConfigured) {
     throw new Error("Google API credentials (client ID, secret, and redirect URI) are not fully set in environment variables.");
