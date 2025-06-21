@@ -39,7 +39,7 @@ export function SmartRecommendations() {
             <Sparkles className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <CardTitle className="font-headline text-xl">AI Health Insights</CardTitle>
+            <CardTitle className="font-headline text-xl">Health Insights</CardTitle>
             <CardDescription>Personalized tips for your day</CardDescription>
           </div>
         </div>

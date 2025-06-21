@@ -43,7 +43,7 @@ export function OnboardingFlow({ isGoogleAuthEnabled }: { isGoogleAuthEnabled: b
         <div className="mb-4 flex justify-center">
             <HeartPulse className="h-12 w-12 text-primary" />
         </div>
-        <CardTitle className="text-center font-headline text-2xl">Welcome to Ovious AI</CardTitle>
+        <CardTitle className="text-center font-headline text-2xl">Welcome to Ovious</CardTitle>
         <CardDescription className="text-center">Let's personalize your experience.</CardDescription>
         <Progress value={progress} className="mt-4 w-full" />
       </CardHeader>

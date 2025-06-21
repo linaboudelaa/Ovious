@@ -62,7 +62,7 @@ export async function CalendarView() {
                  <div className="h-full flex flex-col items-center justify-center text-center bg-muted/50 rounded-lg p-4">
                     <LinkIcon className="h-8 w-8 text-muted-foreground mb-2" />
                     <p className="font-semibold">Connect Your Calendar</p>
-                    <p className="text-sm text-muted-foreground mb-4">See your daily schedule here and get smarter AI insights.</p>
+                    <p className="text-sm text-muted-foreground mb-4">See your daily schedule here and get smarter insights.</p>
                     <Button asChild>
                         <Link href="/api/auth/google">Connect Now</Link>
                     </Button>

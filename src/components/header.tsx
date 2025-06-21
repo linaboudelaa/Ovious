@@ -8,7 +8,7 @@ export function Header() {
         <Link href="/dashboard" className="flex items-center gap-2">
           <HeartPulse className="h-7 w-7 text-primary" />
           <span className="text-xl font-bold text-primary-foreground font-headline tracking-tight">
-            Ovious AI
+            Ovious
           </span>
         </Link>
       </div>

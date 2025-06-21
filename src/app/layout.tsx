@@ -3,8 +3,8 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Ovious AI',
-  description: 'A health app for symptom management and AI-powered insights.',
+  title: 'Ovious',
+  description: 'A health app for symptom management and insights.',
 };
 
 export default function RootLayout({

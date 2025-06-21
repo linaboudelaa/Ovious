@@ -83,7 +83,7 @@ export function ImageDiagnosisTool() {
           <CardFooter>
             <Button onClick={handleDiagnose} disabled={!file || loading} className="w-full">
               {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <TestTube2 className="mr-2" />}
-              {loading ? 'Analyzing...' : 'Run AI Analysis'}
+              {loading ? 'Analyzing...' : 'Run Analysis'}
             </Button>
           </CardFooter>
         </Card>
@@ -92,7 +92,7 @@ export function ImageDiagnosisTool() {
           <AlertTriangle className="h-4 w-4" />
           <AlertTitle>Disclaimer</AlertTitle>
           <AlertDescription>
-            This is not a medical diagnostic service. AI insights are for informational purposes and should not replace professional medical consultation.
+            This is not a medical diagnostic service. Insights are for informational purposes and should not replace professional medical consultation.
           </AlertDescription>
         </Alert>
       </div>
@@ -100,7 +100,7 @@ export function ImageDiagnosisTool() {
       <div className="space-y-6">
         <Card className="shadow-lg min-h-[300px]">
           <CardHeader>
-            <CardTitle className="font-headline flex items-center gap-2"><Sparkles className="text-primary"/> 2. AI Analysis Results</CardTitle>
+            <CardTitle className="font-headline flex items-center gap-2"><Sparkles className="text-primary"/> 2. Analysis Results</CardTitle>
             <CardDescription>Results will appear here after analysis.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -175,7 +175,7 @@ const ResultsDisplay = ({ result }: { result: ImageDiagnosisOutput }) => (
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Important Note</AlertTitle>
             <AlertDescription>
-                The conditions listed are potential matches based on AI analysis. It is crucial to consult with a qualified doctor for an accurate diagnosis and treatment plan.
+                The conditions listed are potential matches based on analysis. It is crucial to consult with a qualified doctor for an accurate diagnosis and treatment plan.
             </AlertDescription>
           </Alert>
         </>

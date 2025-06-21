@@ -10,7 +10,7 @@ export function DiagnosisCard() {
       <CardHeader>
         <CardTitle className="font-headline text-xl">Skin & Wound Analysis</CardTitle>
         <CardDescription>
-          Get AI-powered insights on a skin issue by uploading a photo.
+          Get insights on a skin issue by uploading a photo.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow flex items-center justify-center">

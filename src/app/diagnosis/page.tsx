@@ -7,7 +7,7 @@ export default function DiagnosisPage() {
        <div className="space-y-2 mb-8">
         <h1 className="text-3xl font-bold font-headline">Image-Based Diagnosis</h1>
         <p className="text-muted-foreground">
-          Upload a photo of a skin issue to get AI-powered insights.
+          Upload a photo of a skin issue to get insights.
         </p>
       </div>
       <ImageDiagnosisTool />
