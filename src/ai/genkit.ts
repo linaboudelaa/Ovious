@@ -15,7 +15,9 @@ function configureServerSidePlugins() {
   // The 'next' plugin is only for the Next.js server environment.
   // We check for a Next.js-specific environment variable to decide whether to load it.
   if (process.env.NEXT_RUNTIME) {
-    const {next} = require('@genkit-ai/next');
+    // When using require() in a Next.js environment for an ES module, the actual
+    // exports are often nested under the 'default' property.
+    const {next} = require('@genkit-ai/next').default;
     plugins.push(next());
   }
 }
