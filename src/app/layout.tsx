@@ -3,7 +3,7 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ovious',
+  title: 'Ovious',
   description: 'A health app for symptom management and AI-powered insights.',
 };
 
