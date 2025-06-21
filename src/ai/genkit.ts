@@ -1,10 +1,11 @@
 import {genkit} from 'genkit';
 import type {Plugin} from 'genkit';
 
-// This function contains all server-side initialization logic.
-// The `require` calls are safely contained here and will not be
-// evaluated or bundled for the client.
-function createServerAi() {
+let ai: any;
+
+if (typeof window === 'undefined') {
+  // This is the server-side initialization.
+  // All requires are safely contained in this block.
   const {config} = require('dotenv');
   config();
 
@@ -13,24 +14,17 @@ function createServerAi() {
 
   // The @genkit-ai/next plugin should only be loaded in a Next.js server environment.
   if (process.env.NEXT_RUNTIME) {
-    // We are being very explicit here to avoid issues with the bundler.
-    const nextPluginModule = require('@genkit-ai/next');
-    const nextPlugin = nextPluginModule.default;
+    const nextPlugin = require('@genkit-ai/next').default;
     plugins.push(nextPlugin());
   }
 
-  return genkit({
+  ai = genkit({
     plugins,
   });
+} else {
+  // This is the client-side initialization.
+  // It's a simple instance with no plugins.
+  ai = genkit();
 }
 
-// This function provides the simple client-side version of Genkit.
-function createClientAi() {
-  return genkit();
-}
-
-// By using a conditional check on `window`, we ensure that only the correct
-// initialization function is ever called, preventing server-only code
-// from being included in the client bundle.
-export const ai =
-  typeof window === 'undefined' ? createServerAi() : createClientAi();
+export {ai};

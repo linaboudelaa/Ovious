@@ -5,7 +5,7 @@ import { CalendarDays } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { Slider } from '@/components/ui/slider';
 import { Label } from '@/components/ui/label';
 
@@ -16,12 +16,12 @@ export function SymptomLogger() {
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const symptom = formData.get('symptom');
+    const symptoms = formData.get('symptoms') as string;
     
-    if (!symptom) {
+    if (!symptoms || symptoms.trim() === '') {
         toast({
             title: "Uh oh!",
-            description: "Please select a symptom to log.",
+            description: "Please describe your symptoms.",
             variant: "destructive",
         });
         return;
@@ -29,7 +29,7 @@ export function SymptomLogger() {
 
     toast({
       title: "Symptom Logged!",
-      description: `You've logged "${symptom}" with an intensity of ${intensity[0]}.`,
+      description: `You've logged: "${symptoms}" with an intensity of ${intensity[0]}.`,
     });
   };
 
@@ -49,19 +49,13 @@ export function SymptomLogger() {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="symptom-select">Symptom</Label>
-            <Select name="symptom">
-              <SelectTrigger id="symptom-select" className="w-full">
-                <SelectValue placeholder="Select a symptom" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Pain">Pain</SelectItem>
-                <SelectItem value="Bloating">Bloating</SelectItem>
-                <SelectItem value="Fatigue">Fatigue</SelectItem>
-                <SelectItem value="Headache">Headache</SelectItem>
-                <SelectItem value="Mood Swing">Mood Swing</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label htmlFor="symptoms-input">Symptom(s)</Label>
+            <Textarea
+              id="symptoms-input"
+              name="symptoms"
+              placeholder="e.g., Mild headache, feeling bloated"
+              className="resize-none"
+            />
           </div>
           <div className="space-y-2">
             <div className="flex justify-between">
