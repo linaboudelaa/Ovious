@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -24,6 +25,7 @@ const totalSteps = 3;
 
 export function OnboardingFlow() {
   const [step, setStep] = useState(1);
+  const [isConsentChecked, setIsConsentChecked] = useState(false);
   const router = useRouter();
 
   const nextStep = () => setStep((prev) => (prev < totalSteps ? prev + 1 : prev));
@@ -48,7 +50,7 @@ export function OnboardingFlow() {
       <CardContent>
         {step === 1 && <Step1 />}
         {step === 2 && <Step2 />}
-        {step === 3 && <Step3 />}
+        {step === 3 && <Step3 isChecked={isConsentChecked} onCheckedChange={setIsConsentChecked} />}
       </CardContent>
       <CardFooter className="flex justify-between">
         {step > 1 ? (
@@ -59,7 +61,7 @@ export function OnboardingFlow() {
         {step < totalSteps ? (
           <Button onClick={nextStep}>Next</Button>
         ) : (
-          <Button onClick={handleFinish}>Get Started</Button>
+          <Button onClick={handleFinish} disabled={!isConsentChecked}>Get Started</Button>
         )}
       </CardFooter>
     </Card>
@@ -98,7 +100,7 @@ const Step2 = () => (
   </div>
 );
 
-const Step3 = () => (
+const Step3 = ({ isChecked, onCheckedChange }: { isChecked: boolean, onCheckedChange: (checked: boolean) => void }) => (
     <div className="space-y-4">
         <div className="flex items-center gap-3">
             <ShieldCheck className="h-6 w-6 text-primary"/>
@@ -120,7 +122,12 @@ const Step3 = () => (
             </div>
         </div>
         <div className="flex items-center space-x-2">
-            <Checkbox id="terms" required />
+            <Checkbox 
+              id="terms" 
+              required 
+              checked={isChecked}
+              onCheckedChange={(checked) => onCheckedChange(Boolean(checked))}
+            />
             <Label htmlFor="terms" className="text-sm font-normal">I have read and agree to the terms and consent to the use of my health information.</Label>
         </div>
     </div>
