@@ -1,4 +1,4 @@
-import { CalendarIcon, AlertTriangle, LinkIcon } from 'lucide-react';
+import { CalendarIcon, AlertTriangle, LinkIcon, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getTodaysCalendarEvents } from '@/services/calendar';
 import { format } from 'date-fns';
@@ -10,7 +10,6 @@ function formatEventTime(start: string, end: string): string {
     const startDate = new Date(start);
     const endDate = new Date(end);
 
-    // Check if it's an all-day event
     if (start.indexOf('T') === -1) {
         return "All day";
     }
@@ -19,22 +18,67 @@ function formatEventTime(start: string, end: string): string {
 }
 
 export async function CalendarView() {
-    const session = await getSession();
-
-    let events: any[] = [];
-    let credentialsMissing = false;
-
-    if (session) {
-      try {
-        events = await getTodaysCalendarEvents();
-      } catch (error) {
-        console.error("Calendar fetch error:", error);
-        credentialsMissing = true;
-      }
+    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+      return (
+        <Card className="shadow-lg h-full flex flex-col">
+            <CardHeader>
+                <div className="flex items-center gap-3">
+                    <div className="p-2 bg-destructive/20 rounded-full">
+                        <AlertTriangle className="h-6 w-6 text-destructive" />
+                    </div>
+                    <div>
+                        <CardTitle className="font-headline text-xl">Calendar Not Configured</CardTitle>
+                        <CardDescription>Application credentials are missing</CardDescription>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="flex-grow flex items-center justify-center">
+                 <div className="h-full flex flex-col items-center justify-center text-center bg-muted/50 rounded-lg p-4">
+                    <p className="font-semibold">Action Required by Developer</p>
+                    <p className="text-sm text-muted-foreground">The application's Google credentials must be configured in the .env file.</p>
+                </div>
+            </CardContent>
+        </Card>
+      )
     }
 
-    if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
-      credentialsMissing = true;
+    const session = await getSession();
+
+    if (!session) {
+      return (
+        <Card className="shadow-lg h-full flex flex-col">
+            <CardHeader>
+                <div className="flex items-center gap-3">
+                    <div className="p-2 bg-accent/20 rounded-full">
+                        <CalendarIcon className="h-6 w-6 text-accent" />
+                    </div>
+                    <div>
+                        <CardTitle className="font-headline text-xl">Today's Schedule</CardTitle>
+                        <CardDescription>Connect your Google Calendar</CardDescription>
+                    </div>
+                </div>
+            </CardHeader>
+            <CardContent className="flex-grow flex items-center justify-center">
+                 <div className="h-full flex flex-col items-center justify-center text-center bg-muted/50 rounded-lg p-4">
+                    <LinkIcon className="h-8 w-8 text-muted-foreground mb-2" />
+                    <p className="font-semibold">Connect Your Calendar</p>
+                    <p className="text-sm text-muted-foreground mb-4">See your daily schedule here and get smarter AI insights.</p>
+                    <Button asChild>
+                        <Link href="/api/auth/google">Connect Now</Link>
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+      );
+    }
+    
+    let events: any[] = [];
+    let fetchError = false;
+    try {
+        events = await getTodaysCalendarEvents();
+    } catch (error) {
+        console.error("Calendar fetch error:", error);
+        fetchError = true;
     }
 
     return (
@@ -51,20 +95,14 @@ export async function CalendarView() {
                 </div>
             </CardHeader>
             <CardContent className="flex-grow">
-                 {!session ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center bg-muted/50 rounded-lg p-4">
-                        <LinkIcon className="h-8 w-8 text-muted-foreground mb-2" />
-                        <p className="font-semibold">Connect Your Calendar</p>
-                        <p className="text-sm text-muted-foreground mb-4">See your daily schedule here and get smarter AI insights.</p>
-                        <Button asChild>
-                            <Link href="/api/auth/google">Connect Now</Link>
+                 {fetchError ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center bg-destructive/10 rounded-lg p-4">
+                        <AlertTriangle className="h-8 w-8 text-destructive/80 mb-2" />
+                        <p className="font-semibold">Calendar Sync Failed</p>
+                        <p className="text-sm text-muted-foreground mb-4">We couldn't fetch your calendar data. Please try reconnecting your account.</p>
+                        <Button asChild variant="destructive">
+                            <Link href="/api/auth/google">Reconnect Account</Link>
                         </Button>
-                    </div>
-                ) : credentialsMissing ? (
-                     <div className="h-full flex flex-col items-center justify-center text-center bg-muted/50 rounded-lg p-4">
-                        <AlertTriangle className="h-8 w-8 text-muted-foreground mb-2" />
-                        <p className="font-semibold">Calendar Not Configured</p>
-                        <p className="text-sm text-muted-foreground">The application's Google credentials are not configured in .env.</p>
                     </div>
                 ) : events.length > 0 ? (
                     <ul className="space-y-3">
@@ -81,7 +119,7 @@ export async function CalendarView() {
                         ))}
                     </ul>
                 ) : (
-                    <div className="h-full flex items-center justify-center text-center bg-muted/50 rounded-lg">
+                    <div className="h-full flex items-center justify-center text-center bg-muted/50 rounded-lg p-6">
                         <p className="text-muted-foreground">No events scheduled for today.</p>
                     </div>
                 )}
