@@ -12,20 +12,20 @@ import { getSession } from '@/lib/session';
  * @returns A configured OAuth2Client instance.
  */
 export async function getGoogleOAuth2Client() {
-  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+  const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI } = process.env;
 
   if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
     throw new Error("Google API credentials (client ID and secret) are not set in environment variables.");
   }
-
-  const redirectUri = process.env.NODE_ENV === 'production'
-    ? 'https://your-production-url/api/auth/google/callback' // IMPORTANT: Update with your production URL
-    : 'http://localhost:9002/api/auth/google/callback';
+  
+  if (!GOOGLE_REDIRECT_URI) {
+    throw new Error("Google redirect URI is not set in environment variables.");
+  }
 
   return new google.auth.OAuth2(
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,
-    redirectUri
+    GOOGLE_REDIRECT_URI
   );
 }
 
