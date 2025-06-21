@@ -3,6 +3,7 @@ import type {Plugin} from 'genkit';
 
 let ai: any;
 
+// This check ensures server-side code doesn't run on the client.
 if (typeof window === 'undefined') {
   // This is the server-side initialization.
   // All requires are safely contained in this block.
@@ -17,7 +18,7 @@ if (typeof window === 'undefined') {
     // This dynamic require prevents the bundler from statically analyzing
     // and including this server-only module in the client build.
     const pluginName = '@genkit-ai/next';
-    const nextPlugin = require(pluginName).default;
+    const nextPlugin = require(pluginName);
     plugins.push(nextPlugin());
   }
 
