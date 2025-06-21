@@ -5,6 +5,9 @@ import type {Plugin} from 'genkit';
 // The `require` calls are safely contained here and will not be
 // evaluated or bundled for the client.
 function createServerAi() {
+  const {config} = require('dotenv');
+  config();
+
   const {googleAI} = require('@genkit-ai/googleai');
   const plugins: (Plugin<any> | Promise<Plugin<any>>)[] = [googleAI()];
 
