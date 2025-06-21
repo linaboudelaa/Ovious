@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CircleUserRound, HeartPulse, CalendarCheck, ShieldCheck, Check, AlertTriangle } from 'lucide-react';
+import { CircleUserRound, HeartPulse, ShieldCheck, Check } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +10,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 const conditions = [
   { id: 'pcos', label: 'PCOS' },
@@ -21,18 +19,16 @@ const conditions = [
   { id: 'none', label: 'None / Prefer not to say' },
 ];
 
-const totalSteps = 4;
+const totalSteps = 3;
 
-export function OnboardingFlow({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolean, authError?: string }) {
-  const [step, setStep] = useState(authError ? 3 : 1);
+export function OnboardingFlow() {
+  const [step, setStep] = useState(1);
   const router = useRouter();
 
   const nextStep = () => setStep((prev) => (prev < totalSteps ? prev + 1 : prev));
   const prevStep = () => setStep((prev) => (prev > 1 ? prev - 1 : prev));
 
   const handleFinish = () => {
-    // If the user is on the last step and hasn't connected calendar yet,
-    // they can just finish. Otherwise, the API callback handles the redirect.
     router.push('/dashboard');
   };
 
@@ -51,8 +47,7 @@ export function OnboardingFlow({ isGoogleAuthEnabled, authError }: { isGoogleAut
       <CardContent>
         {step === 1 && <Step1 />}
         {step === 2 && <Step2 />}
-        {step === 3 && <Step3 isGoogleAuthEnabled={isGoogleAuthEnabled} authError={authError} />}
-        {step === 4 && <Step4 />}
+        {step === 3 && <Step3 />}
       </CardContent>
       <CardFooter className="flex justify-between">
         {step > 1 ? (
@@ -102,59 +97,7 @@ const Step2 = () => (
   </div>
 );
 
-const Step3 = ({ isGoogleAuthEnabled, authError }: { isGoogleAuthEnabled: boolean; authError?: string }) => {
-    return (
-    <div className="space-y-4">
-        <div className="flex items-center gap-3">
-            <CalendarCheck className="h-6 w-6 text-primary"/>
-            <h3 className="text-lg font-semibold">Connect Your Calendar</h3>
-        </div>
-        <p className="text-sm text-muted-foreground">Connect your Google Calendar to get personalized health insights based on your schedule and to see your daily events on the dashboard.</p>
-        
-        {authError && (
-          <Alert variant="destructive">
-            <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Authentication Failed</AlertTitle>
-            <AlertDescription>
-              {authError}
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {isGoogleAuthEnabled ? (
-            <>
-                <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-8">
-                     <Button asChild>
-                        <Link href="/api/auth/google">Connect Google Calendar</Link>
-                     </Button>
-                </div>
-                <p className="text-xs text-center text-muted-foreground">We only request read-only access to your calendar.</p>
-                <Alert className="mt-4">
-                  <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>Getting a 403 error?</AlertTitle>
-                  <AlertDescription>
-                    <p className="mb-2">If Google shows an "access_denied" or "app is blocked" error, check these two things in your Google Cloud Project:</p>
-                    <ol className="list-decimal list-inside space-y-1 text-xs">
-                      <li><strong>App is in "Testing" Mode:</strong> Go to the <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener noreferrer" className="underline font-semibold">OAuth consent screen</a>. If its status is "Testing", you MUST add your Google account email to the "Test users" list.</li>
-                      <li><strong>API Not Enabled:</strong> Go to the <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener noreferrer" className="underline font-semibold">Google Calendar API page</a> and make sure it is enabled.</li>
-                    </ol>
-                  </AlertDescription>
-                </Alert>
-            </>
-        ) : (
-            <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-center">
-                <AlertTriangle className="mx-auto h-8 w-8 text-destructive mb-2" />
-                <h4 className="font-semibold text-destructive">Configuration Needed</h4>
-                <p className="text-sm text-destructive/90">
-                    The developer needs to add Google API credentials to the project's .env file to enable this feature.
-                </p>
-            </div>
-        )}
-    </div>
-    )
-};
-
-const Step4 = () => (
+const Step3 = () => (
     <div className="space-y-4">
         <div className="flex items-center gap-3">
             <ShieldCheck className="h-6 w-6 text-primary"/>
