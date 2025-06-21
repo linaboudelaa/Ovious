@@ -10,15 +10,13 @@
  */
 
 import {ai} from '@/ai/genkit';
+import { getCalendarEventsTool } from '@/ai/tools/calendar-tool';
 import {z} from 'genkit';
 
 const PersonalizedHealthTipsInputSchema = z.object({
   symptoms: z
     .string()
     .describe('The symptoms logged by the user, comma separated.'),
-  calendarEvents: z
-    .string()
-    .describe('The user calendar events, comma separated.'),
   weatherData: z.string().describe('The current weather data.'),
 });
 export type PersonalizedHealthTipsInput = z.infer<
@@ -43,15 +41,18 @@ export async function personalizedHealthTips(
 const prompt = ai.definePrompt({
   name: 'personalizedHealthTipsPrompt',
   model: 'googleai/gemini-1.5-flash-latest',
+  tools: [getCalendarEventsTool],
   input: {schema: PersonalizedHealthTipsInputSchema},
   output: {schema: PersonalizedHealthTipsOutputSchema},
-  prompt: `You are a health and wellness advisor providing personalized health recommendations to users based on their logged symptoms, calendar events, and weather data.
+  prompt: `You are a health and wellness advisor. Your goal is to provide personalized, actionable health recommendations based on various data points about the user.
 
-  Symptoms: {{{symptoms}}}
-  Calendar Events: {{{calendarEvents}}}
-  Weather Data: {{{weatherData}}}
+  Analyze the user's logged symptoms and the current weather. If needed, use the available tools to fetch additional context, like the user's calendar events for today, to understand their schedule and stress levels.
+  
+  Synthesize all this information to generate a list of tailored health recommendations as bullet points. Make the advice practical and empathetic.
 
-  Based on this information, provide a list of tailored health recommendations to the user in bullet points.
+  Data:
+  - Symptoms: {{{symptoms}}}
+  - Weather: {{{weatherData}}}
   `,
 });
 

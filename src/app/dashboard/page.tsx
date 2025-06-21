@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { AppLayout } from '@/components/app-layout';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { SmartRecommendations } from '@/components/dashboard/smart-recommendations';
 import { SymptomLogger } from '@/components/dashboard/symptom-logger';
 import { WeatherInsights } from '@/components/dashboard/weather-insights';
 import { DiagnosisCard } from '@/components/dashboard/diagnosis-card';
+import { CalendarView } from '@/components/dashboard/calendar-view';
+
 
 export default function DashboardPage() {
   return (
@@ -24,9 +24,9 @@ export default function DashboardPage() {
         
         <WeatherInsights />
 
-        <div className="lg:col-span-2">
-          <SymptomLogger />
-        </div>
+        <SymptomLogger />
+        
+        <CalendarView />
         
         <DiagnosisCard />
       </div>

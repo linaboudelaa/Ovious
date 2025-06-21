@@ -13,10 +13,9 @@ export function SmartRecommendations() {
   useEffect(() => {
     async function getTips() {
       setLoading(true);
-      // Mock data for the MVP
+      // Calendar events are now fetched by the AI tool.
       const mockInput = {
         symptoms: 'Logged fatigue twice, bloating once in the last week.',
-        calendarEvents: 'Project deadline on Friday, team meeting tomorrow.',
         weatherData: 'Low pressure system moving in, expect rain and cooler temperatures.',
       };
       try {
