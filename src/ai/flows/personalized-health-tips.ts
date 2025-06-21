@@ -40,6 +40,7 @@ export async function personalizedHealthTips(
 
 const prompt = ai.definePrompt({
   name: 'personalizedHealthTipsPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: PersonalizedHealthTipsInputSchema},
   output: {schema: PersonalizedHealthTipsOutputSchema},
   prompt: `You are a health and wellness advisor providing personalized health recommendations to users based on their logged symptoms, calendar events, and weather data.

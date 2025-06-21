@@ -51,6 +51,7 @@ export async function imageDiagnosis(
 
 const prompt = ai.definePrompt({
   name: 'imageDiagnosisPrompt',
+  model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: ImageDiagnosisInputSchema},
   output: {schema: ImageDiagnosisOutputSchema},
   prompt: `You are an AI assistant specializing in image-based diagnosis of skin conditions.

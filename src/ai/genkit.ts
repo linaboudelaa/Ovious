@@ -7,7 +7,6 @@ import type {Plugin} from 'genkit';
 function createServerAi() {
   const {googleAI} = require('@genkit-ai/googleai');
   const plugins: (Plugin<any> | Promise<Plugin<any>>)[] = [googleAI()];
-  const model = 'googleai/gemini-1.5-flash-latest';
 
   if (process.env.NEXT_RUNTIME) {
     const nextPlugin = require('@genkit-ai/next').default;
@@ -16,7 +15,6 @@ function createServerAi() {
 
   return genkit({
     plugins,
-    model,
   });
 }
 
