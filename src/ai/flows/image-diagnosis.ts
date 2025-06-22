@@ -23,14 +23,14 @@ const ImageDiagnosisInputSchema = z.object({
 export type ImageDiagnosisInput = z.infer<typeof ImageDiagnosisInputSchema>;
 
 const SingleDiagnosisSchema = z.object({
-  condition: z.string().describe('Potential condition classification.'),
+  condition: z.string().describe('The name of the potential skin issue identified.'),
   confidence: z
     .number()
-    .describe('Confidence level of the classification (0-1).'),
-  firstAidAdvice: z.string().describe('First-aid advice for the condition.'),
+    .describe('Confidence score (0-1) of how well the image matches the potential issue.'),
+  firstAidAdvice: z.string().describe('General, safe, first-aid suggestions.'),
   whenToSeeDoctor: z
     .string()
-    .describe('Recommendations on when to consult a doctor.'),
+    .describe('Guidance on when to see a healthcare professional.'),
 });
 
 const ImageDiagnosisOutputSchema = z.object({
@@ -38,7 +38,7 @@ const ImageDiagnosisOutputSchema = z.object({
     .array(SingleDiagnosisSchema)
     .max(2)
     .describe(
-      'A list of up to two potential diagnoses for the skin condition, ordered by likelihood.'
+      'A list of up to two potential issues for the skin condition, ordered by likelihood.'
     ),
 });
 export type ImageDiagnosisOutput = z.infer<typeof ImageDiagnosisOutputSchema>;
@@ -54,12 +54,18 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-1.5-flash-latest',
   input: {schema: ImageDiagnosisInputSchema},
   output: {schema: ImageDiagnosisOutputSchema},
-  prompt: `You are an AI assistant specializing in image-based diagnosis of skin conditions.
+  prompt: `You are an AI assistant for a wellness app. Your role is to analyze images of skin issues and provide helpful, informational suggestions. This is not a medical diagnosis.
 
-  Analyze the provided image and provide a list of up to two potential condition classifications, ordered from most likely to least likely. For each condition, provide first-aid advice, and recommendations on when to see a doctor.
-  Respond with a confidence level (0-1) for each condition classification.
+Based on the provided image, identify up to two potential skin issues. For each potential issue, provide:
+1. A brief, general description of the potential issue.
+2. General, safe, first-aid suggestions (e.g., "keep the area clean and dry").
+3. A clear recommendation on when it would be wise to consult a healthcare professional.
 
-  Image: {{media url=photoDataUri}}
+Provide a confidence score (0-1) indicating how well the image matches the potential issue.
+
+Disclaimer: Your analysis is for informational purposes only and is not a substitute for professional medical advice.
+
+Image: {{media url=photoDataUri}}
   `,
 });
 

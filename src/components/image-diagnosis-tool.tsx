@@ -43,7 +43,7 @@ export function ImageDiagnosisTool() {
       const diagnosisResult = await imageDiagnosis({ photoDataUri: dataUri });
       setResult(diagnosisResult);
     } catch (err) {
-      setError("An error occurred during diagnosis. Please try again.");
+      setError("An error occurred during analysis. The AI may not be able to process this image. Please try again with a different photo.");
       console.error(err);
     } finally {
       setLoading(false);
@@ -143,7 +143,7 @@ const ResultsDisplay = ({ result }: { result: ImageDiagnosisOutput }) => (
             <TabsList className={`grid w-full ${result.diagnoses.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
               {result.diagnoses.map((_diag, index) => (
                 <TabsTrigger key={`trigger-${index}`} value={`condition-${index}`}>
-                  Potential Condition {index + 1}
+                  Potential Issue {index + 1}
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -151,7 +151,7 @@ const ResultsDisplay = ({ result }: { result: ImageDiagnosisOutput }) => (
               <TabsContent key={`content-${index}`} value={`condition-${index}`}>
                 <div className="space-y-6 pt-4">
                     <div>
-                        <h3 className="font-semibold text-lg flex items-center gap-2"><Stethoscope className="text-primary"/> Classification</h3>
+                        <h3 className="font-semibold text-lg flex items-center gap-2"><Stethoscope className="text-primary"/> Potential Issue</h3>
                         <p className="text-2xl font-bold font-headline text-primary">{diag.condition}</p>
                         <div className="flex items-center gap-2 mt-1">
                             <Label>Confidence:</Label>
@@ -160,11 +160,11 @@ const ResultsDisplay = ({ result }: { result: ImageDiagnosisOutput }) => (
                         </div>
                     </div>
                     <div>
-                        <h3 className="font-semibold text-lg flex items-center gap-2"><Lightbulb className="text-primary"/> First-Aid Advice</h3>
+                        <h3 className="font-semibold text-lg flex items-center gap-2"><Lightbulb className="text-primary"/> General Suggestions</h3>
                         <p className="text-sm text-muted-foreground">{diag.firstAidAdvice}</p>
                     </div>
                     <div>
-                        <h3 className="font-semibold text-lg flex items-center gap-2"><Info className="text-primary"/> When to See a Doctor</h3>
+                        <h3 className="font-semibold text-lg flex items-center gap-2"><Info className="text-primary"/> When to See a Professional</h3>
                         <p className="text-sm text-muted-foreground">{diag.whenToSeeDoctor}</p>
                     </div>
                 </div>
