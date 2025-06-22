@@ -6,11 +6,11 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get('code');
     
-    const appBaseUrl = "https://studio.firebase.google.com/studio-815229777";
+    const appBaseUrl = "https://studio--feminahealth-ai.us-central1.hosted.app";
+    const redirectUri = "https://studio--feminahealth-ai.us-central1.hosted.app/api/auth/google/callback";
 
     const clientId = process.env.AUTH_GOOGLE_ID;
     const clientSecret = process.env.AUTH_GOOGLE_SECRET;
-    const redirectUri = "https://studio.firebase.google.com/studio-815229777/api/auth/google/callback";
 
     if (!clientId || !clientSecret) {
         const message = "Google authentication is not configured on the server.";
