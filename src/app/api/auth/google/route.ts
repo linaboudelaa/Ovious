@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { oauth2Client } from '@/services/google-client';
 
 export async function GET() {
-    if (!process.env.AUTH_GOOGLE_ID) {
+    if (!process.env.AUTH_GOOGLE_ID || !process.env.AUTH_GOOGLE_SECRET) {
         // Handle case where credentials are not set on the server
-        const message = "Google authentication is not configured. Please set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET, and AUTH_REDIRECT_URI in your .env file.";
+        const message = "Google authentication is not configured. Please set AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET in your .env file.";
         return NextResponse.json({ error: message }, { status: 500 });
     }
 
