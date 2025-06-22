@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import { Footer } from '@/components/footer';
 
 export const metadata: Metadata = {
   title: 'Ovious',
@@ -22,9 +23,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body bg-background">
-        {children}
+      <body className="font-body bg-background flex flex-col min-h-screen">
+        <div className="flex-grow">{children}</div>
         <Toaster />
+        <Footer />
       </body>
     </html>
   );
