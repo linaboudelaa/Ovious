@@ -16,6 +16,9 @@ export default function AuthCompletePage() {
     if (hasCompletedOnboarding) {
       router.replace('/dashboard');
     } else {
+      // Set a temporary flag to indicate the user has authenticated and can proceed to onboarding.
+      // This prevents direct access to the /onboarding route.
+      sessionStorage.setItem('authFlowCompleted', 'true');
       router.replace('/onboarding');
     }
   }, [router]);

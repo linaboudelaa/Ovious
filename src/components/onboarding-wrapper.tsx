@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -11,13 +12,21 @@ export function OnboardingWrapper() {
   const [isVerified, setIsVerified] = useState(false);
 
   useEffect(() => {
-    // Check if the user has already completed onboarding.
-    // If so, they shouldn't be here. Redirect them to the dashboard.
+    // If user has already completed onboarding, they shouldn't be here.
+    // Redirect them to the dashboard.
     const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
     if (hasCompletedOnboarding) {
       router.replace('/dashboard');
+      return;
+    }
+
+    // Check if the user arrived here legitimately via the sign-in flow.
+    const authFlowCompleted = sessionStorage.getItem('authFlowCompleted');
+    if (!authFlowCompleted) {
+      // If not, they are not authorized to be on this page. Redirect to sign-in.
+      router.replace('/');
     } else {
-      // User has not completed onboarding, so they are allowed to be here.
+      // User has authenticated but not onboarded. Allow them to proceed.
       setIsVerified(true);
     }
   }, [router]);

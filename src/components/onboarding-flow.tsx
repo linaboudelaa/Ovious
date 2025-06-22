@@ -32,8 +32,10 @@ export function OnboardingFlow() {
   const prevStep = () => setStep((prev) => (prev > 1 ? prev - 1 : prev));
 
   const handleFinish = () => {
-    // Simulate saving the user's session/onboarding completion
+    // Set the flag indicating onboarding is done.
     localStorage.setItem('hasCompletedOnboarding', 'true');
+    // Clean up the temporary auth flag from the session.
+    sessionStorage.removeItem('authFlowCompleted');
     router.push('/dashboard');
   };
 
