@@ -1,5 +1,1 @@
-# Firebase Studio
-
-This is a NextJS starter in Firebase Studio.
-
-To get started, take a look at src/app/page.tsx.
+Ovious, our women’s health focused app, makes managing daily life easier by tracking and predicting symptom patterns through smart integration with weather and calendar data. Using an AI assistant, the app enables image-based symptom checks by uploading a photo of a visible issue like a rash, wound or infection to receive suggestions on what it could be. Ovious is designed to learn from personal cycles and external factors, especially for women suffering from conditions such as endometriosis, PCOS, or general menstrual health, and offers tailored health insights. The app aims to provide users with support and clarity on their conditions, rather than replace healthcare
