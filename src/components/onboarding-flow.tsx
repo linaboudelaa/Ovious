@@ -41,7 +41,7 @@ export function OnboardingFlow() {
     <Card className="w-full max-w-lg shadow-2xl">
       <CardHeader>
         <div className="mb-4 flex justify-center">
-            <LogoIcon className="h-12 w-12" />
+            <LogoIcon className="h-24 w-24" />
         </div>
         <CardTitle className="text-center font-headline text-2xl">Welcome to Ovious</CardTitle>
         <CardDescription className="text-center">Let's personalize your experience.</CardDescription>
@@ -89,7 +89,7 @@ const Step1 = () => (
 const Step2 = () => (
   <div className="space-y-4">
     <div className="flex items-center gap-3">
-        <LogoIcon className="h-6 w-6"/>
+        <LogoIcon className="h-8 w-8"/>
         <h3 className="text-lg font-semibold">Cycle Information (Optional)</h3>
     </div>
     <p className="text-sm text-muted-foreground">If you track your cycle, let us know where you're at. You can skip this step.</p>

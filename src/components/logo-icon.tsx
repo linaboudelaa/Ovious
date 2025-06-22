@@ -7,9 +7,9 @@ export function LogoIcon({ className }: { className?: string }) {
     <Image
       src={LogoImage}
       alt="Ovious Logo"
-      width={64}
-      height={64}
-      className={cn("h-8 w-8", className)}
+      width={128}
+      height={128}
+      className={cn(className)}
     />
   );
 }
