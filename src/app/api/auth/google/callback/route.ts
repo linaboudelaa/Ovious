@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { oauth2Client } from '@/services/google-client';
+import { getOauth2Client } from '@/services/google-client';
 import { google } from 'googleapis';
 import { createSession } from '@/lib/session';
 
@@ -7,6 +7,8 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get('code');
     const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:9002';
+
+    const oauth2Client = getOauth2Client();
 
     if (!oauth2Client) {
         const message = "Google authentication is not configured on the server.";

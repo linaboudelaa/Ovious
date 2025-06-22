@@ -3,7 +3,7 @@
  * @fileOverview A service for providing live calendar data from the Google Calendar API.
  */
 import { google } from 'googleapis';
-import { oauth2Client } from './google-client';
+import { getOauth2Client } from './google-client';
 import { getSession } from '@/lib/session';
 
 export interface CalendarEvent {
@@ -24,6 +24,12 @@ export async function getTodaysCalendarEvents(): Promise<CalendarEvent[]> {
     console.log('No session found, cannot fetch calendar events.');
     // In a real app, you might throw an error, but returning an empty array is safer for the UI.
     return [];
+  }
+
+  const oauth2Client = getOauth2Client();
+  if (!oauth2Client) {
+      console.error('Could not initialize Google client. Check credentials.');
+      return [];
   }
 
   try {

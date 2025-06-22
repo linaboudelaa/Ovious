@@ -1,12 +1,10 @@
 import { NextResponse } from 'next/server';
-import { oauth2Client } from '@/services/google-client';
+import { getOauth2Client } from '@/services/google-client';
 
 export async function GET() {
-    const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:9002';
+    const oauth2Client = getOauth2Client();
 
     if (!oauth2Client) {
-        // This is a server-side issue. It's better to return a server error
-        // or a generic error message than to redirect with a complex query param.
         return new Response(JSON.stringify({ error: "Google authentication is not configured on the server. Please ensure AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are set as environment variables." }), {
             status: 500,
             headers: {
