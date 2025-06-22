@@ -24,7 +24,7 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-function WelcomeContent() {
+function WelcomePageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [isLoading, setIsLoading] = useState(true);
@@ -114,7 +114,7 @@ function WelcomeContent() {
     );
 }
 
-
+// Wrapping the page in Suspense is required by Next.js when using useSearchParams().
 export default function WelcomePage() {
     return (
         <Suspense fallback={
@@ -126,7 +126,7 @@ export default function WelcomePage() {
                 </div>
             </div>
         }>
-            <WelcomeContent />
+            <WelcomePageContent />
         </Suspense>
     );
 }
