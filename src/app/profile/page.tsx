@@ -1,7 +1,6 @@
 
 "use client";
 
-import Image from 'next/image';
 import { AppLayout } from '@/components/app-layout';
 import { useUser } from '@/hooks/use-user';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
