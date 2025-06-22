@@ -1,18 +1,23 @@
 import { CalendarIcon, Info } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { format } from 'date-fns';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { getTodaysCalendarEvents } from '@/services/calendar';
 
 function formatEventTime(start: string, end: string): string {
-    const startDate = new Date(start);
-    const endDate = new Date(end);
+    try {
+        const startDate = new Date(start);
+        const endDate = new Date(end);
 
-    if (start.indexOf('T') === -1) {
-        return "All day";
+        // Handle all-day events, which don't have a 'T' in their date string.
+        if (start.indexOf('T') === -1) {
+            return "All day";
+        }
+
+        return `${format(startDate, 'h:mm a')} - ${format(endDate, 'h:mm a')}`;
+    } catch (e) {
+        console.error("Invalid date format for event", { start, end });
+        return "Invalid time";
     }
-
-    return `${format(startDate, 'h:mm a')} - ${format(endDate, 'h:mm a')}`;
 }
 
 export async function CalendarView() {
@@ -27,19 +32,11 @@ export async function CalendarView() {
                     </div>
                     <div>
                         <CardTitle className="font-headline text-xl">Today's Schedule</CardTitle>
-                        <CardDescription>Sample calendar data</CardDescription>
+                        <CardDescription>Your events from Google Calendar</CardDescription>
                     </div>
                 </div>
             </CardHeader>
             <CardContent className="flex-grow flex flex-col gap-4">
-                 <Alert>
-                    <Info className="h-4 w-4" />
-                    <AlertTitle>Developer Note</AlertTitle>
-                    <AlertDescription>
-                        Live Google Calendar connection is disabled in this environment. This component displays sample data for demonstration purposes.
-                    </AlertDescription>
-                </Alert>
-                
                 {events.length > 0 ? (
                     <ul className="space-y-3">
                         {events.map((event, index) => (

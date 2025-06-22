@@ -23,10 +23,13 @@ export function UserNav() {
   const router = useRouter();
 
   const handleLogout = () => {
-    localStorage.removeItem('user');
-    localStorage.removeItem('hasCompletedOnboarding');
-    sessionStorage.removeItem('authFlowCompleted');
-    router.push('/');
+    // First, clear any client-side user data.
+    localStorage.clear();
+    sessionStorage.clear();
+    
+    // Then, redirect to the server-side logout endpoint to clear the session cookie.
+    // This will then redirect to the homepage.
+    router.push('/api/auth/logout');
   };
 
   if (!user) {

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { oauth2Client } from '@/services/google-client';
 import { google } from 'googleapis';
+import { createSession } from '@/lib/session';
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
@@ -24,6 +25,9 @@ export async function GET(request: NextRequest) {
         // Exchange the authorization code for access tokens.
         const { tokens } = await oauth2Client.getToken(code);
         oauth2Client.setCredentials(tokens);
+
+        // Create a secure, server-side session cookie with the tokens.
+        await createSession(tokens);
 
         // Fetch user's profile information
         const oauth2 = google.oauth2({
