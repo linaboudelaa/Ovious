@@ -58,6 +58,7 @@ const getWeatherInsightsFlow = ai.defineFlow(
         const weatherData = await getWeather({ lat, lon });
 
         if ('error' in weatherData) {
+            // Pass the specific error from the weather service up to the UI.
             return { location: 'Unknown', temperature: 0, description: '', humidity: 0, insight: '', error: weatherData.error };
         }
 
@@ -77,12 +78,8 @@ const getWeatherInsightsFlow = ai.defineFlow(
 
     } catch (e) {
         console.error(`Error in getWeatherInsightsFlow: ${e}`);
-        const errorMessage = (e as Error).message;
-        // Check for API key error specifically
-        if (errorMessage.includes('API key')) {
-            return { location: 'Unknown', temperature: 0, description: '', humidity: 0, insight: '', error: 'OpenWeatherMap API key is not configured.' };
-        }
-        return { location: 'Unknown', temperature: 0, description: '', humidity: 0, insight: '', error: `Could not retrieve weather for your location.` };
+        // This catch block now primarily handles errors from the 'prompt' call.
+        return { location: 'Unknown', temperature: 0, description: '', humidity: 0, insight: '', error: 'Could not generate a health insight from the weather data.' };
     }
   }
 );

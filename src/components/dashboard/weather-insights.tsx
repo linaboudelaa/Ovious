@@ -51,7 +51,7 @@ export function WeatherInsights() {
                         <Info className="h-4 w-4" />
                         <AlertTitle>Configuration Needed</AlertTitle>
                         <AlertDescription>
-                            The OpenWeatherMap API key is missing. Please add `OPENWEATHER_API_KEY` to your `.env` file to enable this feature. You can get a free key from openweathermap.org.
+                            The Google AI API key is missing or invalid. Please add your `GOOGLE_API_KEY` to the `.env` file to enable this feature.
                         </AlertDescription>
                     </Alert>
                 );
