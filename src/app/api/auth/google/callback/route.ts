@@ -12,8 +12,8 @@ export async function GET(request: NextRequest) {
     const clientId = process.env.AUTH_GOOGLE_ID;
     const clientSecret = process.env.AUTH_GOOGLE_SECRET;
 
-    if (!clientId || !clientSecret) {
-        const message = "Google authentication is not configured on the server.";
+    if (!clientId || !clientSecret || clientId === 'YOUR_GOOGLE_CLIENT_ID') {
+        const message = "Google authentication is not configured on the server. Please add your credentials to the .env file.";
         const url = new URL('/', appBaseUrl);
         url.searchParams.set('error', message);
         return NextResponse.redirect(url);
@@ -62,7 +62,12 @@ export async function GET(request: NextRequest) {
     } catch (error) {
         console.error('Error during Google OAuth callback:', error);
         const url = new URL('/', appBaseUrl);
-        url.searchParams.set('error', 'Authentication failed.');
+        // Check if the error is an invalid_client error, which indicates bad credentials.
+        if (error instanceof Error && error.message.includes('invalid_client')) {
+             url.searchParams.set('error', 'Authentication failed: The provided Google credentials are invalid.');
+        } else {
+             url.searchParams.set('error', 'Authentication failed during callback.');
+        }
         return NextResponse.redirect(url);
     }
 }

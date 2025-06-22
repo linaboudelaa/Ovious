@@ -6,8 +6,9 @@ export async function GET() {
     const clientSecret = process.env.AUTH_GOOGLE_SECRET;
     const redirectUri = "https://studio--feminahealth-ai.us-central1.hosted.app/api/auth/google/callback";
 
-    if (!clientId || !clientSecret) {
-        return new Response(JSON.stringify({ error: "Google authentication is not configured on the server. Please ensure AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are set as environment variables." }), {
+    if (!clientId || !clientSecret || clientId === 'YOUR_GOOGLE_CLIENT_ID') {
+        const errorMessage = "Google authentication is not configured on the server. Please ensure AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are set with your actual credentials in the .env file.";
+        return new Response(JSON.stringify({ error: errorMessage }), {
             status: 500,
             headers: {
                 'Content-Type': 'application/json',
