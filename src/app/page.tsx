@@ -56,7 +56,7 @@ function WelcomePageContent() {
                     <div className="mb-4 flex justify-center">
                         <LogoIcon className="h-24 w-24" />
                     </div>
-                    <CardTitle className="font-headline text-2xl">Welcome to Ovious</CardTitle>
+                    <CardTitle className="font-headline text-2xl">Welcome to FeminaHealth AI</CardTitle>
                     <CardDescription>Sign in to continue to your health dashboard.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

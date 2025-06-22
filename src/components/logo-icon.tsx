@@ -7,7 +7,7 @@ export function LogoIcon({ className }: { className?: string }) {
     <div className={cn("relative h-10 w-10", className)}>
         <Image
           src={logoSrc}
-          alt="Ovious Logo"
+          alt="FeminaHealth AI Logo"
           fill
           className="object-contain"
         />

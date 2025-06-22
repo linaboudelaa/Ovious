@@ -5,17 +5,14 @@ import './globals.css';
 import { Footer } from '@/components/footer';
 
 export const metadata: Metadata = {
-  title: 'Ovious',
+  title: 'FeminaHealth AI',
   description: 'A health app for symptom management and insights.',
 };
 
 // The Toaster component is dynamically imported to be loaded on the client side,
 // which can help prevent bundling issues like ChunkLoadError.
 const Toaster = dynamic(
-  () => import('@/components/ui/toaster').then((mod) => mod.Toaster),
-  {
-    ssr: false,
-  }
+  () => import('@/components/ui/toaster').then((mod) => mod.Toaster)
 );
 
 
