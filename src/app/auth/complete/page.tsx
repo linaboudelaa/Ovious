@@ -2,26 +2,36 @@
 "use client";
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AuthCompletePage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     // This page acts as a client-side router after server-side OAuth.
-    // It checks if the user has completed onboarding and redirects them
-    // to the correct page.
+    // It captures user info from the URL, saves it, and then redirects.
+    const name = searchParams.get('name');
+    const email = searchParams.get('email');
+    const picture = searchParams.get('picture');
+
+    if (name && email && picture) {
+      const user = { name, email, picture };
+      localStorage.setItem('user', JSON.stringify(user));
+    }
+    
+    // Set a temporary flag to indicate the user has authenticated and can proceed to onboarding.
+    // This prevents direct access to the /onboarding route.
+    sessionStorage.setItem('authFlowCompleted', 'true');
+
     const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
     if (hasCompletedOnboarding) {
       router.replace('/dashboard');
     } else {
-      // Set a temporary flag to indicate the user has authenticated and can proceed to onboarding.
-      // This prevents direct access to the /onboarding route.
-      sessionStorage.setItem('authFlowCompleted', 'true');
       router.replace('/onboarding');
     }
-  }, [router]);
+  }, [router, searchParams]);
 
   // Display a loading skeleton while the redirect is happening.
   return (

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { oauth2Client } from '@/services/google-client';
+import { google } from 'googleapis';
 
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
@@ -21,15 +22,27 @@ export async function GET(request: NextRequest) {
 
     try {
         // Exchange the authorization code for access tokens.
-        // This step confirms the user has successfully authenticated with Google.
         const { tokens } = await oauth2Client.getToken(code);
-        // In a real app, you would now securely store these tokens (e.g., in an encrypted cookie)
-        // and create a user session. For this app, we're just confirming auth.
         oauth2Client.setCredentials(tokens);
+
+        // Fetch user's profile information
+        const oauth2 = google.oauth2({
+            auth: oauth2Client,
+            version: 'v2'
+        });
+        const { data: userInfo } = await oauth2.userinfo.get();
         
         // Now that authentication is confirmed, redirect to a client-side
         // page that can check localStorage and route accordingly.
         const authCompleteUrl = new URL('/auth/complete', appBaseUrl);
+
+        // Pass user info to the client-side page via query parameters
+        if (userInfo) {
+            authCompleteUrl.searchParams.set('name', userInfo.name || '');
+            authCompleteUrl.searchParams.set('email', userInfo.email || '');
+            authCompleteUrl.searchParams.set('picture', userInfo.picture || '');
+        }
+
         return NextResponse.redirect(authCompleteUrl);
 
     } catch (error) {
