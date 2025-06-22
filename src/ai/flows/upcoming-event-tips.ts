@@ -10,12 +10,11 @@
 
 import {ai} from '@/ai/genkit';
 import { getUpcomingEventTool } from '@/ai/tools/upcoming-event-tool';
-import { getWeather } from '@/services/weather';
+import { getWeatherTool } from '@/ai/tools/weather-tool';
 import {z} from 'zod';
 
 const UpcomingEventTipsInputSchema = z.object({
-  lat: z.number().describe("The user's current latitude for weather lookup."),
-  lon: z.number().describe("The user's current longitude for weather lookup."),
+  location: z.string().describe("The user's current location (e.g. 'London') for weather lookup."),
 });
 export type UpcomingEventTipsInput = z.infer<typeof UpcomingEventTipsInputSchema>;
 
@@ -35,61 +34,34 @@ export async function getUpcomingEventTips(
   return upcomingEventTipsFlow(input);
 }
 
+
+const prompt = ai.definePrompt({
+    name: 'upcomingEventTipsPrompt',
+    model: 'googleai/gemini-1.5-flash-latest',
+    tools: [getUpcomingEventTool, getWeatherTool],
+    input: { schema: UpcomingEventTipsInputSchema },
+    output: { schema: UpcomingEventTipsOutputSchema },
+    system: `You are a proactive and empathetic health assistant. Your goal is to provide personalized, actionable health and safety tips to help a user prepare for her upcoming event.
+
+1.  First, call the 'getUpcomingEvent' tool to find the user's next event.
+2.  If an event is found, call the 'getWeatherForLocation' tool with the user's location to get the current weather.
+3.  Analyze the user's upcoming event and the current weather to generate a list of 2-3 concise health and safety tips. Make the advice practical, empathetic, and relevant. For example, if it's a late event, include a safety tip. If it's a physical activity, suggest proper preparation.
+4.  If no upcoming event is found, provide 2 general wellness tips for the day and set 'hasEvent' to false. State that no events were found in the title and time fields.
+5.  Return the response formatted according to the output schema.`,
+});
+
+
 const upcomingEventTipsFlow = ai.defineFlow(
   {
     name: 'upcomingEventTipsFlow',
     inputSchema: UpcomingEventTipsInputSchema,
     outputSchema: UpcomingEventTipsOutputSchema,
   },
-  async ({ lat, lon }) => {
-    
-    // 1. Get event
-    const eventResult = await getUpcomingEventTool({});
-    if (!eventResult.found) {
-        return {
-            eventTitle: "No upcoming events",
-            eventTime: "Enjoy your free time!",
-            tips: ["This is a great time to relax or do some light exercise.", "Consider planning your meals for the week ahead."],
-            hasEvent: false,
-        }
-    }
-
-    // 2. Get weather
-    const weatherResult = await getWeather({ lat, lon });
-    let weatherSummary = "Weather data not available.";
-    if (!('error' in weatherResult)) {
-        weatherSummary = `Current weather in ${weatherResult.name}: ${weatherResult.main.temp}°C, ${weatherResult.weather[0].description}.`;
-    } else if (weatherResult.error.includes('API key')) {
-        // Let the LLM know the key is missing so it can provide a graceful tip.
-        weatherSummary = "Weather data is unavailable due to a configuration issue.";
-    }
-
-    // 3. Generate tips
-    const { output } = await ai.generate({
-        model: 'googleai/gemini-1.5-flash-latest',
-        prompt: `You are a proactive and empathetic health assistant for women. Your goal is to provide personalized, actionable health and safety tips to help a user prepare for her upcoming event.
-
-Analyze the user's upcoming event and the current weather to generate a list of 2-3 concise health and safety tips. Make the advice practical, empathetic, and relevant to a woman's perspective. For example, if it's a late event, include a safety tip. If it's a physical activity, suggest proper preparation.
-
-Upcoming Event: "${eventResult.title}"
-Weather: ${weatherSummary}
-`,
-        output: {
-            schema: z.object({
-                tips: z.array(z.string()).describe('A list of 2-3 tailored health and safety tips for a woman.')
-            })
-        }
-    });
-
+  async (input) => {
+    const { output } = await prompt(input);
     if (!output) {
-        throw new Error("Could not generate tips.");
+      throw new Error('AI could not generate event tips.');
     }
-
-    return {
-        eventTitle: eventResult.title,
-        eventTime: eventResult.time,
-        tips: output.tips,
-        hasEvent: true,
-    };
+    return output;
   }
 );

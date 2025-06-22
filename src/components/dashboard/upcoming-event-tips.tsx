@@ -17,10 +17,10 @@ export function UpcomingEventTips() {
 
     useEffect(() => {
         async function fetchTips() {
-            // Use mock coordinates as browser geolocation is not used in this sample.
-            const mockCoords = { lat: 51.5074, lon: -0.1278 }; // London
+            // Use mock location as browser geolocation is not used in this sample.
+            const mockLocation = { location: 'London' };
             try {
-              const result = await getUpcomingEventTips(mockCoords);
+              const result = await getUpcomingEventTips(mockLocation);
               setState({ status: 'success', data: result });
             } catch (error) {
               console.error(error);
