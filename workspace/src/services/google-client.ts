@@ -1,3 +1,4 @@
+
 import { google } from 'googleapis';
 import getConfig from 'next/config';
 
@@ -15,10 +16,11 @@ export function getOauth2Client() {
     const clientId = serverRuntimeConfig?.AUTH_GOOGLE_ID;
     const clientSecret = serverRuntimeConfig?.AUTH_GOOGLE_SECRET;
     
-    // This logic is important for making authentication work both in local development
-    // and when deployed on Firebase. The APP_BASE_URL should be set in your
-    // environment variables to your public-facing app URL.
-    const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:9002';
+    // This logic is important for making authentication work in all environments.
+    // 1. APP_HOSTING_URL is automatically provided by Firebase App Hosting on deployment.
+    // 2. APP_BASE_URL is used for development environments like Firebase Studio.
+    // 3. Fallback to localhost for local development.
+    const appBaseUrl = process.env.APP_HOSTING_URL || serverRuntimeConfig?.APP_BASE_URL || 'http://localhost:9002';
     const redirectUri = `${appBaseUrl}/api/auth/google/callback`;
 
     if (!clientId || !clientSecret) {
