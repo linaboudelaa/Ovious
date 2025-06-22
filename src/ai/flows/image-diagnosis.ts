@@ -1,4 +1,3 @@
-// Implemented image diagnosis flow.
 
 'use server';
 
@@ -57,11 +56,10 @@ const prompt = ai.definePrompt({
   prompt: `You are an AI assistant for a wellness app. Your role is to analyze images of skin issues and provide helpful, informational suggestions. This is not a medical diagnosis.
 
 Based on the provided image, identify up to two potential skin issues. For each potential issue, provide:
-1. A brief, general description of the potential issue.
-2. General, safe, first-aid suggestions (e.g., "keep the area clean and dry").
-3. A clear recommendation on when it would be wise to consult a healthcare professional.
-
-Provide a confidence score (0-1) indicating how well the image matches the potential issue.
+1. The name of the potential issue.
+2. A confidence score (0-1) indicating how well the image matches the potential issue.
+3. General, safe, first-aid suggestions (e.g., "keep the area clean and dry").
+4. A clear recommendation on when it would be wise to consult a healthcare professional.
 
 Disclaimer: Your analysis is for informational purposes only and is not a substitute for professional medical advice.
 
