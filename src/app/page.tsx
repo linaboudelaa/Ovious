@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { LogoIcon } from '@/components/logo-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,10 +32,6 @@ export default function WelcomePage() {
         }
     }, [router]);
 
-    const handleGoogleSignIn = () => {
-        router.push('/onboarding');
-    };
-
     if (isLoading) {
         return (
             <div className="flex h-screen w-full items-center justify-center bg-background p-8">
@@ -58,9 +55,11 @@ export default function WelcomePage() {
                     <CardDescription>Sign in to continue to your health dashboard.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button onClick={handleGoogleSignIn} className="w-full" variant="outline">
-                        <GoogleIcon className="mr-2" />
-                        Sign in with Google
+                    <Button asChild className="w-full" variant="outline">
+                        <Link href="/api/auth/google">
+                            <GoogleIcon className="mr-2" />
+                            Sign in with Google
+                        </Link>
                     </Button>
                 </CardContent>
             </Card>
