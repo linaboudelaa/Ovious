@@ -5,16 +5,16 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get('code');
 
-    if (!code) {
-        const url = new URL('/', request.url);
-        url.searchParams.set('error', 'Authorization code not found.');
-        return NextResponse.redirect(url);
-    }
-
-    if (!process.env.AUTH_GOOGLE_ID) {
+    if (!oauth2Client) {
         const message = "Google authentication is not configured on the server.";
         const url = new URL('/', request.url);
         url.searchParams.set('error', message);
+        return NextResponse.redirect(url);
+    }
+
+    if (!code) {
+        const url = new URL('/', request.url);
+        url.searchParams.set('error', 'Authorization code not found.');
         return NextResponse.redirect(url);
     }
 

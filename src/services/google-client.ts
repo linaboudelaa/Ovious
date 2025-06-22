@@ -6,14 +6,15 @@ import { google } from 'googleapis';
 const appBaseUrl = process.env.FIREBASE_APP_HOSTING_URL || 'http://localhost:9002';
 const redirectUri = `${appBaseUrl}/api/auth/google/callback`;
 
-if (!process.env.AUTH_GOOGLE_ID || !process.env.AUTH_GOOGLE_SECRET) {
-    // In a real app, you'd throw an error. For this environment, we'll log a warning
-    // and the auth routes will handle this gracefully.
-    console.warn("Google OAuth credentials are not set in .env. Google Sign-In will not work until they are provided.");
+// Conditionally create the client to avoid crashing when env vars are missing.
+const hasCredentials = process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET;
+
+if (!hasCredentials) {
+    console.warn("Google OAuth credentials are not set as environment variables. Google Sign-In will not work.");
 }
 
-export const oauth2Client = new google.auth.OAuth2(
+export const oauth2Client = hasCredentials ? new google.auth.OAuth2(
   process.env.AUTH_GOOGLE_ID,
   process.env.AUTH_GOOGLE_SECRET,
   redirectUri
-);
+) : null;
