@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, type ReactNode } from 'react';
@@ -19,11 +20,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [router]);
 
   if (!isVerified) {
-    // Show a loading skeleton to prevent page content from flashing
-    // before the redirect can happen.
+    // Show a loading skeleton to prevent page content from flashing.
+    // The Header component, which depends on user state, is intentionally not
+    // rendered until client-side verification is complete. This avoids build errors.
     return (
         <div className="flex min-h-screen w-full flex-col">
-            <Header />
+            <header className="sticky top-0 z-40 w-full border-b bg-primary/5">
+                 <div className="container mx-auto flex h-16 items-center justify-between space-x-4 px-4">
+                    <Skeleton className="h-10 w-36" />
+                    <Skeleton className="h-10 w-10 rounded-full" />
+                </div>
+            </header>
             <main className="flex-1 p-4 sm:p-6 lg:p-8">
                 <div className="mx-auto max-w-6xl">
                     <div className="space-y-4 mb-8">
@@ -43,6 +50,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
     );
   }
 
+  // Once verified, render the full layout with the user-aware header.
   return (
     <div className="flex min-h-screen w-full flex-col">
       <Header />

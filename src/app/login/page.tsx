@@ -1,8 +1,13 @@
+
 "use client";
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
+
+// This forces the page to be rendered dynamically.
+// It's a redirect page and should not be statically built.
+export const dynamic = 'force-dynamic';
 
 // This page just redirects to the root, which is now the main welcome/login page.
 // This prevents any old bookmarks or links to /login from breaking.

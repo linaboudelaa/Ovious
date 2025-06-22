@@ -5,6 +5,10 @@ import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 
+// This forces the page to be rendered dynamically. It relies on URL search params
+// and client-side storage, so it cannot be statically built.
+export const dynamic = 'force-dynamic';
+
 export default function AuthCompletePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
