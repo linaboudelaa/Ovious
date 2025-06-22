@@ -15,11 +15,12 @@ export function getOauth2Client() {
     const clientId = serverRuntimeConfig?.AUTH_GOOGLE_ID;
     const clientSecret = serverRuntimeConfig?.AUTH_GOOGLE_SECRET;
     
-    // This logic is important for making authentication work both in local development
-    // and when deployed on Firebase. The APP_HOSTING_URL is automatically provided
-    // by Firebase.
-    const appBaseUrl = process.env.APP_HOSTING_URL || process.env.APP_BASE_URL || 'http://localhost:9002';
-    const redirectUri = `${appBaseUrl}/api/auth/google/callback`;
+    // This logic is important for making authentication work in all environments.
+    // 1. APP_HOSTING_URL is automatically provided by Firebase App Hosting on deployment.
+    // 2. Otherwise, we use the explicit callback URI for Firebase Studio development.
+    const redirectUri = process.env.APP_HOSTING_URL 
+        ? `${process.env.APP_HOSTING_URL}/api/auth/google/callback`
+        : "https://studio.firebase.google.com/studio-815229777/api/auth/google/callback";
 
     if (!clientId || !clientSecret) {
         console.warn("Google OAuth credentials are not set in the server runtime config. Google Sign-In will not work.");
