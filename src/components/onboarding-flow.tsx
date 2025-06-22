@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { CircleUserRound, ShieldCheck, Check } from 'lucide-react';
 import { LogoIcon } from '@/components/logo-icon';
@@ -28,10 +28,30 @@ export function OnboardingFlow() {
   const [isConsentChecked, setIsConsentChecked] = useState(false);
   const router = useRouter();
 
+  const [formData, setFormData] = useState({
+    conditions: [] as string[],
+    cycleStage: '',
+  });
+
+  const handleConditionChange = (checked: boolean, conditionId: string) => {
+    setFormData(prev => {
+        const newConditions = checked
+            ? [...prev.conditions, conditionId]
+            : prev.conditions.filter(c => c !== conditionId);
+        return { ...prev, conditions: newConditions };
+    });
+  };
+
+  const handleCycleStageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({ ...prev, cycleStage: e.target.value }));
+  };
+
   const nextStep = () => setStep((prev) => (prev < totalSteps ? prev + 1 : prev));
   const prevStep = () => setStep((prev) => (prev > 1 ? prev - 1 : prev));
 
   const handleFinish = () => {
+    // Save the collected data to localStorage.
+    localStorage.setItem('onboardingData', JSON.stringify(formData));
     // Set the flag indicating onboarding is done.
     localStorage.setItem('hasCompletedOnboarding', 'true');
     // Clean up the temporary auth flag from the session.
@@ -52,8 +72,8 @@ export function OnboardingFlow() {
         <Progress value={progress} className="mt-4 w-full" />
       </CardHeader>
       <CardContent>
-        {step === 1 && <Step1 />}
-        {step === 2 && <Step2 />}
+        {step === 1 && <Step1 selectedConditions={formData.conditions} onConditionChange={handleConditionChange} />}
+        {step === 2 && <Step2 cycleStage={formData.cycleStage} onCycleStageChange={handleCycleStageChange} />}
         {step === 3 && <Step3 isChecked={isConsentChecked} onCheckedChange={setIsConsentChecked} />}
       </CardContent>
       <CardFooter className="flex justify-between">
@@ -72,7 +92,7 @@ export function OnboardingFlow() {
   );
 }
 
-const Step1 = () => (
+const Step1 = ({ selectedConditions, onConditionChange }: { selectedConditions: string[], onConditionChange: (checked: boolean, id: string) => void }) => (
   <div className="space-y-4">
     <div className="flex items-center gap-3">
         <CircleUserRound className="h-6 w-6 text-primary"/>
@@ -82,7 +102,11 @@ const Step1 = () => (
     <div className="space-y-2">
       {conditions.map((condition) => (
         <div key={condition.id} className="flex items-center space-x-2">
-          <Checkbox id={condition.id} />
+          <Checkbox 
+            id={condition.id} 
+            checked={selectedConditions.includes(condition.id)}
+            onCheckedChange={(checked) => onConditionChange(Boolean(checked), condition.id)}
+          />
           <Label htmlFor={condition.id} className="font-normal">{condition.label}</Label>
         </div>
       ))}
@@ -90,7 +114,7 @@ const Step1 = () => (
   </div>
 );
 
-const Step2 = () => (
+const Step2 = ({ cycleStage, onCycleStageChange }: { cycleStage: string, onCycleStageChange: (e: ChangeEvent<HTMLInputElement>) => void }) => (
   <div className="space-y-4">
     <div className="flex items-center gap-3">
         <LogoIcon className="h-8 w-8"/>
@@ -99,7 +123,7 @@ const Step2 = () => (
     <p className="text-sm text-muted-foreground">If you track your cycle, let us know where you're at. You can skip this step.</p>
     <div className="space-y-2">
         <Label htmlFor="cycle-stage">Current cycle stage</Label>
-        <Input id="cycle-stage" placeholder="e.g., Follicular, Luteal, Day 15" />
+        <Input id="cycle-stage" placeholder="e.g., Follicular, Luteal, Day 15" value={cycleStage} onChange={onCycleStageChange} />
     </div>
   </div>
 );
@@ -114,7 +138,7 @@ const Step3 = ({ isChecked, onCheckedChange }: { isChecked: boolean, onCheckedCh
         <div className="space-y-2 rounded-md border p-4 text-sm bg-secondary/50">
             <div className="flex items-start space-x-2">
                 <Check className="h-4 w-4 mt-1 text-green-500 shrink-0"/>
-                <p>Data is stored securely and anonymized for analysis.</p>
+                <p>Data is stored securely on your device and anonymized for analysis.</p>
             </div>
              <div className="flex items-start space-x-2">
                 <Check className="h-4 w-4 mt-1 text-green-500 shrink-0"/>
@@ -122,7 +146,7 @@ const Step3 = ({ isChecked, onCheckedChange }: { isChecked: boolean, onCheckedCh
             </div>
              <div className="flex items-start space-x-2">
                 <Check className="h-4 w-4 mt-1 text-green-500 shrink-0"/>
-                <p>You can delete your data at any time.</p>
+                <p>You can delete your data at any time by clearing your browser's site data.</p>
             </div>
         </div>
         <div className="flex items-center space-x-2">

@@ -13,18 +13,52 @@ export function SmartRecommendations() {
   useEffect(() => {
     async function getTips() {
       setLoading(true);
-      // In a real app, location would come from user settings or browser API.
-      // The AI will use this location to fetch weather via a tool.
-      const mockInput = {
-        symptoms: 'Logged fatigue twice, bloating once in the last week.',
-        location: 'London',
-      };
+      
+      // Build a detailed user context string from localStorage
+      let userContext = "The user has provided the following information about their health.";
+
+      // 1. Get Onboarding Data
       try {
-        const result = await personalizedHealthTips(mockInput);
+        const onboardingDataRaw = localStorage.getItem('onboardingData');
+        if (onboardingDataRaw) {
+          const onboardingData = JSON.parse(onboardingDataRaw);
+          if (onboardingData.conditions?.length > 0) {
+              userContext += `\n- Known Conditions: ${onboardingData.conditions.join(', ')}.`;
+          }
+          if (onboardingData.cycleStage) {
+              userContext += `\n- Current Cycle Stage: ${onboardingData.cycleStage}.`;
+          }
+        }
+      } catch (e) {
+        console.error("Could not parse onboarding data from localStorage", e);
+      }
+
+      // 2. Get Symptom Logs
+      try {
+        const symptomLogsRaw = localStorage.getItem('symptomLogs');
+        if (symptomLogsRaw) {
+            const symptomLogs: { symptoms: string; intensity: number; date: string }[] = JSON.parse(symptomLogsRaw);
+            if (symptomLogs.length > 0) {
+                // Get last 5 symptoms for brevity and relevance
+                const recentSymptoms = symptomLogs.slice(-5).map((log) => 
+                    `'${log.symptoms}' (Intensity: ${log.intensity}/10) on ${new Date(log.date).toLocaleDateString()}`
+                ).join('; ');
+                userContext += `\n- Recently Logged Symptoms: ${recentSymptoms}.`;
+            }
+        }
+      } catch(e) {
+          console.error("Could not parse symptom logs from localStorage", e);
+      }
+
+      // In a real app, location would come from user settings or browser API.
+      const location = 'London';
+      
+      try {
+        const result = await personalizedHealthTips({ userContext, location });
         setRecommendations(result);
       } catch (error) {
         console.error("Failed to get health tips:", error);
-        setRecommendations({ recommendations: ["Could not load recommendations at this time. This may be due to a missing OpenWeatherMap API key in the .env file."] });
+        setRecommendations({ recommendations: ["Could not load recommendations at this time. This may be due to a missing Google API key in the .env file."] });
       } finally {
         setLoading(false);
       }
@@ -41,7 +75,7 @@ export function SmartRecommendations() {
           </div>
           <div>
             <CardTitle className="font-headline text-xl">Health Insights</CardTitle>
-            <CardDescription>Personalized tips for your day</CardDescription>
+            <CardDescription>Personalized tips based on your logs</CardDescription>
           </div>
         </div>
       </CardHeader>

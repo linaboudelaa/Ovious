@@ -11,12 +11,11 @@ import { Label } from '@/components/ui/label';
 
 export function SymptomLogger() {
   const { toast } = useToast();
+  const [symptoms, setSymptoms] = useState('');
   const [intensity, setIntensity] = useState([5]);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const symptoms = formData.get('symptoms') as string;
     
     if (!symptoms || symptoms.trim() === '') {
         toast({
@@ -27,10 +26,34 @@ export function SymptomLogger() {
         return;
     }
 
-    toast({
-      title: "Symptom Logged!",
-      description: `You've logged: "${symptoms}" with an intensity of ${intensity[0]}.`,
-    });
+    const newLog = {
+      symptoms: symptoms.trim(),
+      intensity: intensity[0],
+      date: new Date().toISOString(),
+    };
+
+    try {
+      const existingLogs = JSON.parse(localStorage.getItem('symptomLogs') || '[]');
+      // Keep the log to the last 20 entries to prevent localStorage from getting too large
+      const updatedLogs = [...existingLogs, newLog].slice(-20); 
+      localStorage.setItem('symptomLogs', JSON.stringify(updatedLogs));
+
+      toast({
+        title: "Symptom Logged!",
+        description: `You've logged: "${newLog.symptoms}" with an intensity of ${newLog.intensity}.`,
+      });
+
+      // Clear form for next entry
+      setSymptoms('');
+      setIntensity([5]);
+    } catch (error) {
+      console.error("Failed to save symptom log to localStorage", error);
+      toast({
+        title: "Save Error",
+        description: "Could not save your symptom log.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -52,7 +75,8 @@ export function SymptomLogger() {
             <Label htmlFor="symptoms-input">Symptom(s)</Label>
             <Textarea
               id="symptoms-input"
-              name="symptoms"
+              value={symptoms}
+              onChange={(e) => setSymptoms(e.target.value)}
               placeholder="e.g., Mild headache, feeling bloated"
               className="resize-none"
             />
