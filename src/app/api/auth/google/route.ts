@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server';
-import { getOauth2Client } from '@/services/google-client';
+import { google } from 'googleapis';
 
 export async function GET() {
-    const oauth2Client = getOauth2Client();
+    const clientId = process.env.AUTH_GOOGLE_ID;
+    const clientSecret = process.env.AUTH_GOOGLE_SECRET;
+    const redirectUri = "https://studio.firebase.google.com/studio-815229777/api/auth/google/callback";
 
-    if (!oauth2Client) {
+    if (!clientId || !clientSecret) {
         return new Response(JSON.stringify({ error: "Google authentication is not configured on the server. Please ensure AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are set as environment variables." }), {
             status: 500,
             headers: {
@@ -12,6 +14,12 @@ export async function GET() {
             },
         });
     }
+
+    const oauth2Client = new google.auth.OAuth2(
+        clientId,
+        clientSecret,
+        redirectUri
+    );
 
     const scopes = [
         'https://www.googleapis.com/auth/userinfo.profile',

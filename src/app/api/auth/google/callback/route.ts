@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { getOauth2Client } from '@/services/google-client';
 import { google } from 'googleapis';
 import { createSession } from '@/lib/session';
 
@@ -7,17 +6,24 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get('code');
     
-    // Forcibly use the correct base URL for Firebase Studio to prevent redirect errors after login.
     const appBaseUrl = "https://studio.firebase.google.com/studio-815229777";
 
-    const oauth2Client = getOauth2Client();
+    const clientId = process.env.AUTH_GOOGLE_ID;
+    const clientSecret = process.env.AUTH_GOOGLE_SECRET;
+    const redirectUri = "https://studio.firebase.google.com/studio-815229777/api/auth/google/callback";
 
-    if (!oauth2Client) {
+    if (!clientId || !clientSecret) {
         const message = "Google authentication is not configured on the server.";
         const url = new URL('/', appBaseUrl);
         url.searchParams.set('error', message);
         return NextResponse.redirect(url);
     }
+    
+    const oauth2Client = new google.auth.OAuth2(
+        clientId,
+        clientSecret,
+        redirectUri
+    );
 
     if (!code) {
         const url = new URL('/', appBaseUrl);
