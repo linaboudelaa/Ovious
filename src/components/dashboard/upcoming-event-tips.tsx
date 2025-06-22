@@ -8,7 +8,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 function formatEventDateTime(start: string): string {
     const startDate = new Date(start);
     // Format: "Wednesday, June 26 at 5:30 PM"
-    return format(startDate, "EEEE, MMMM do 'at' h:mm a");
+    return format(startDate, "EEEE, MMMM d 'at' h:mm a");
 }
 
 export async function UpcomingEventTips() {
