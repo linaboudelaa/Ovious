@@ -67,7 +67,7 @@ export function OnboardingFlow() {
         <div className="mb-4 flex justify-center">
             <LogoIcon className="h-24 w-24" />
         </div>
-        <CardTitle className="text-center font-headline text-2xl">Welcome to FeminaHealth AI</CardTitle>
+        <CardTitle className="text-center font-headline text-2xl">Welcome to Ovious</CardTitle>
         <CardDescription className="text-center">Let's personalize your experience.</CardDescription>
         <Progress value={progress} className="mt-4 w-full" />
       </CardHeader>

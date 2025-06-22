@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
                 <p className="text-sm text-muted-foreground">This is a template. You should replace this with your own Privacy Policy.</p>
                 <div>
                     <h3 className="text-xl font-semibold mb-2 text-foreground">1. Introduction</h3>
-                    <p className="text-muted-foreground">Welcome to FeminaHealth AI. We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application.</p>
+                    <p className="text-muted-foreground">Welcome to Ovious. We are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our application.</p>
                 </div>
                 <div>
                     <h3 className="text-xl font-semibold mb-2 text-foreground">2. Information We Collect</h3>

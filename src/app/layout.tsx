@@ -5,7 +5,7 @@ import './globals.css';
 import { Footer } from '@/components/footer';
 
 export const metadata: Metadata = {
-  title: 'FeminaHealth AI',
+  title: 'Ovious',
   description: 'A health app for symptom management and insights.',
 };
 
