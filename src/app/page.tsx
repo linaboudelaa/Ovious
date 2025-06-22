@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { LogoIcon } from '@/components/logo-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertTriangle } from 'lucide-react';
 
 // Mock Google SVG icon
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -19,18 +21,25 @@ const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 
-export default function WelcomePage() {
+function WelcomeContent() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
+        const authError = searchParams.get('error');
+        if (authError) {
+            setError(authError);
+        }
+
         const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
         if (hasCompletedOnboarding) {
             router.replace('/dashboard');
         } else {
             setIsLoading(false);
         }
-    }, [router]);
+    }, [router, searchParams]);
 
     if (isLoading) {
         return (
@@ -54,7 +63,14 @@ export default function WelcomePage() {
                     <CardTitle className="font-headline text-2xl">Welcome to Ovious</CardTitle>
                     <CardDescription>Sign in to continue to your health dashboard.</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
+                    {error && (
+                        <Alert variant="destructive">
+                            <AlertTriangle className="h-4 w-4" />
+                            <AlertTitle>Authentication Error</AlertTitle>
+                            <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                    )}
                     <Button asChild className="w-full" variant="outline">
                         <Link href="/api/auth/google">
                             <GoogleIcon className="mr-2" />
@@ -64,5 +80,22 @@ export default function WelcomePage() {
                 </CardContent>
             </Card>
         </main>
+    );
+}
+
+
+export default function WelcomePage() {
+    return (
+        <Suspense fallback={
+             <div className="flex h-screen w-full items-center justify-center bg-background p-8">
+                <div className="w-full max-w-md space-y-4">
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-32 w-full" />
+                    <Skeleton className="h-10 w-24" />
+                </div>
+            </div>
+        }>
+            <WelcomeContent />
+        </Suspense>
     );
 }
