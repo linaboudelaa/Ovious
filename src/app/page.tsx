@@ -85,7 +85,7 @@ function WelcomePageContent() {
                         </div>
                     </div>
                     <Button
-                      onClick={() => router.push('/api/auth/google')}
+                      onClick={() => { window.location.href = '/api/auth/google'; }}
                       className="w-full"
                       variant="outline"
                       disabled={!isTermsAccepted}
