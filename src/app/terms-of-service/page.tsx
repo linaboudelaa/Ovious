@@ -1,6 +1,9 @@
 import { Header } from '@/components/header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
+// This forces the page to be rendered dynamically on the server at request time.
+export const dynamic = 'force-dynamic';
+
 export default function TermsOfServicePage() {
   return (
     <>
