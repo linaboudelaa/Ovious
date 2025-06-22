@@ -1,8 +1,5 @@
 
 import { google } from 'googleapis';
-import getConfig from 'next/config';
-
-const { serverRuntimeConfig } = getConfig() || {};
 
 /**
  * Creates and configures a new Google OAuth2 client on-demand.
@@ -11,10 +8,9 @@ const { serverRuntimeConfig } = getConfig() || {};
  * @returns A configured google.auth.OAuth2 instance or null if credentials are not set.
  */
 export function getOauth2Client() {
-    // Use serverRuntimeConfig to access environment variables.
-    // This is a more robust way to access secrets in some production environments.
-    const clientId = serverRuntimeConfig?.AUTH_GOOGLE_ID;
-    const clientSecret = serverRuntimeConfig?.AUTH_GOOGLE_SECRET;
+    // Read credentials directly from process.env, which is the correct way for the App Router.
+    const clientId = process.env.AUTH_GOOGLE_ID;
+    const clientSecret = process.env.AUTH_GOOGLE_SECRET;
     
     // Hardcode the redirect URI for Firebase Studio to ensure it's always correct
     // and to override any incorrect environmental values.

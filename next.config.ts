@@ -24,11 +24,6 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  // Make environment variables available to the server at runtime.
-  serverRuntimeConfig: {
-    AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
-    AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
-  },
 };
 
 export default nextConfig;
