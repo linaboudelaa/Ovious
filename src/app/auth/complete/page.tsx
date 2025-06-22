@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -9,7 +9,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 // and client-side storage, so it cannot be statically built.
 export const dynamic = 'force-dynamic';
 
-export default function AuthCompletePage() {
+
+function AuthCompleteContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -48,4 +49,22 @@ export default function AuthCompletePage() {
       </div>
     </div>
   );
+}
+
+// Wrap the main content in a Suspense boundary to allow useSearchParams to work correctly.
+export default function AuthCompletePage() {
+    return (
+        <Suspense fallback={
+            <div className="flex h-screen w-full items-center justify-center bg-background p-8">
+                <div className="w-full max-w-md space-y-4">
+                    <h1 className="text-2xl font-bold text-center">Finalizing authentication...</h1>
+                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-32 w-full" />
+                    <Skeleton className="h-10 w-24" />
+                </div>
+            </div>
+        }>
+            <AuthCompleteContent />
+        </Suspense>
+    )
 }
