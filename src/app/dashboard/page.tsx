@@ -7,6 +7,9 @@ import { DiagnosisCard } from '@/components/dashboard/diagnosis-card';
 import { CalendarView } from '@/components/dashboard/calendar-view';
 import { UpcomingEventTips } from '@/components/dashboard/upcoming-event-tips';
 
+// This forces the page to be rendered dynamically on the server at request time.
+// It prevents a build failure caused by trying to fetch user-specific data at build time.
+export const dynamic = 'force-dynamic';
 
 export default function DashboardPage() {
   return (
