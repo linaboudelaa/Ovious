@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, Suspense } from 'react';
@@ -9,6 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertTriangle } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 
 // Mock Google SVG icon
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
@@ -26,6 +29,7 @@ function WelcomeContent() {
     const searchParams = useSearchParams();
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [isTermsAccepted, setIsTermsAccepted] = useState(false);
 
     useEffect(() => {
         const authError = searchParams.get('error');
@@ -71,11 +75,38 @@ function WelcomeContent() {
                             <AlertDescription>{error}</AlertDescription>
                         </Alert>
                     )}
-                    <Button asChild className="w-full" variant="outline">
-                        <Link href="/api/auth/google">
-                            <GoogleIcon className="mr-2" />
-                            Sign in with Google
-                        </Link>
+                    <div className="flex items-start space-x-2 px-1 pt-2">
+                        <Checkbox
+                            id="terms"
+                            checked={isTermsAccepted}
+                            onCheckedChange={(checked) => setIsTermsAccepted(Boolean(checked))}
+                            aria-label="Accept terms and conditions"
+                        />
+                        <div className="grid gap-1.5 leading-none">
+                            <Label
+                                htmlFor="terms"
+                                className="text-sm font-normal text-muted-foreground"
+                            >
+                                I have read and agree to the{' '}
+                                <Link href="/terms-of-service" className="underline hover:text-primary" target="_blank" rel="noopener noreferrer">
+                                    Terms of Service
+                                </Link>{' '}
+                                and{' '}
+                                <Link href="/privacy-policy" className="underline hover:text-primary" target="_blank" rel="noopener noreferrer">
+                                    Privacy Policy
+                                </Link>
+                                .
+                            </Label>
+                        </div>
+                    </div>
+                    <Button
+                      onClick={() => router.push('/api/auth/google')}
+                      className="w-full"
+                      variant="outline"
+                      disabled={!isTermsAccepted}
+                    >
+                      <GoogleIcon className="mr-2" />
+                      Sign in with Google
                     </Button>
                 </CardContent>
             </Card>
