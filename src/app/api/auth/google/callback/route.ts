@@ -4,16 +4,17 @@ import { oauth2Client } from '@/services/google-client';
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get('code');
+    const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:9002';
 
     if (!oauth2Client) {
         const message = "Google authentication is not configured on the server.";
-        const url = new URL('/', request.url);
+        const url = new URL('/', appBaseUrl);
         url.searchParams.set('error', message);
         return NextResponse.redirect(url);
     }
 
     if (!code) {
-        const url = new URL('/', request.url);
+        const url = new URL('/', appBaseUrl);
         url.searchParams.set('error', 'Authorization code not found.');
         return NextResponse.redirect(url);
     }
@@ -28,12 +29,12 @@ export async function GET(request: NextRequest) {
         
         // Now that authentication is confirmed, redirect to a client-side
         // page that can check localStorage and route accordingly.
-        const authCompleteUrl = new URL('/auth/complete', request.url);
+        const authCompleteUrl = new URL('/auth/complete', appBaseUrl);
         return NextResponse.redirect(authCompleteUrl);
 
     } catch (error) {
         console.error('Error during Google OAuth callback:', error);
-        const url = new URL('/', request.url);
+        const url = new URL('/', appBaseUrl);
         url.searchParams.set('error', 'Authentication failed.');
         return NextResponse.redirect(url);
     }
