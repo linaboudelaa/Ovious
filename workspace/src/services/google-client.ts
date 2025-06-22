@@ -12,9 +12,8 @@ export function getOauth2Client() {
     const clientId = process.env.AUTH_GOOGLE_ID;
     const clientSecret = process.env.AUTH_GOOGLE_SECRET;
     
-    // Hardcode the redirect URI for Firebase Studio to ensure it's always correct
-    // and to override any incorrect environmental values.
-    const redirectUri = "https://studio.firebase.google.com/studio-815229777/api/auth/google/callback";
+    // Use the correct public application URL for the redirect URI.
+    const redirectUri = "https://studio--feminahealth-ai.us-central1.hosted.app/api/auth/google/callback";
 
     if (!clientId || !clientSecret) {
         console.warn("Google OAuth credentials are not set in the server runtime config. Google Sign-In will not work.");
