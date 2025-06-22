@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
 
+// This forces the page to be rendered dynamically on the server at request time.
+export const dynamic = 'force-dynamic';
 
 export default function ProfilePage() {
     const { user } = useUser();

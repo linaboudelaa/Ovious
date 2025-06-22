@@ -1,6 +1,9 @@
 import { AppLayout } from '@/components/app-layout';
 import { ImageDiagnosisTool } from '@/components/image-diagnosis-tool';
 
+// This forces the page to be rendered dynamically on the server at request time.
+export const dynamic = 'force-dynamic';
+
 export default function DiagnosisPage() {
   return (
     <AppLayout>
