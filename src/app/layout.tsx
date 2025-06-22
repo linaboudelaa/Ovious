@@ -1,5 +1,6 @@
+
 import type { Metadata } from 'next';
-import { Toaster } from '@/components/ui/toaster';
+import dynamic from 'next/dynamic';
 import './globals.css';
 import { Footer } from '@/components/footer';
 
@@ -7,6 +8,16 @@ export const metadata: Metadata = {
   title: 'Ovious',
   description: 'A health app for symptom management and insights.',
 };
+
+// The Toaster component is dynamically imported to be loaded on the client side,
+// which can help prevent bundling issues like ChunkLoadError.
+const Toaster = dynamic(
+  () => import('@/components/ui/toaster').then((mod) => mod.Toaster),
+  {
+    ssr: false,
+  }
+);
+
 
 export default function RootLayout({
   children,
