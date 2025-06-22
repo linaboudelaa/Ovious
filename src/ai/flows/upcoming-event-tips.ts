@@ -67,16 +67,16 @@ const upcomingEventTipsFlow = ai.defineFlow(
     // 3. Generate tips
     const { output } = await ai.generate({
         model: 'googleai/gemini-1.5-flash-latest',
-        prompt: `You are a proactive and empathetic health assistant. Your goal is to provide personalized, actionable health tips to help a user prepare for their upcoming event.
+        prompt: `You are a proactive and empathetic health assistant for women. Your goal is to provide personalized, actionable health and safety tips to help a user prepare for her upcoming event.
 
-Analyze the user's upcoming event and the current weather to generate a list of 2-3 concise health tips. Make the advice practical and empathetic. If weather data is unavailable, acknowledge it and focus on the event itself.
+Analyze the user's upcoming event and the current weather to generate a list of 2-3 concise health and safety tips. Make the advice practical, empathetic, and relevant to a woman's perspective. For example, if it's a late event, include a safety tip. If it's a physical activity, suggest proper preparation.
 
 Upcoming Event: "${eventResult.title}"
 Weather: ${weatherSummary}
 `,
         output: {
             schema: z.object({
-                tips: z.array(z.string()).describe('A list of 2-3 tailored health tips.')
+                tips: z.array(z.string()).describe('A list of 2-3 tailored health and safety tips for a woman.')
             })
         }
     });

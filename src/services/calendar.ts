@@ -37,40 +37,10 @@ export async function getTodaysCalendarEvents(): Promise<CalendarEvent[]> {
       start: new Date(year, month, day, 17, 0, 0).toISOString(),
       end: new Date(year, month, day, 17, 30, 0).toISOString()
     },
+     { 
+      summary: 'Yoga Class', 
+      start: new Date(year, month, day, 18, 30, 0).toISOString(),
+      end: new Date(year, month, day, 19, 30, 0).toISOString()
+    }
   ];
-}
-
-
-/**
- * Fetches calendar events for the current month.
- * @returns A list of the current month's calendar events (mock data).
- */
-export async function getThisMonthCalendarEvents(): Promise<CalendarEvent[]> {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = today.getMonth();
-
-    // Return a consistent set of mock events for the current month
-    return [
-        { 
-            summary: 'Dentist Appointment', 
-            start: new Date(year, month, 5, 14, 0, 0).toISOString(),
-            end: new Date(year, month, 5, 15, 0, 0).toISOString()
-        },
-        { 
-            summary: 'Team Offsite', 
-            start: new Date(year, month, 15, 9, 0, 0).toISOString(),
-            end: new Date(year, month, 15, 17, 0, 0).toISOString() 
-        },
-        { 
-            summary: 'Yoga Class', 
-            start: new Date(year, month, 22, 18, 30, 0).toISOString(),
-            end: new Date(year, month, 22, 19, 30, 0).toISOString()
-        },
-        { 
-            summary: 'Annual Check-up', 
-            start: new Date(year, month, 28, 10, 0, 0).toISOString(),
-            end: new Date(year, month, 28, 11, 0, 0).toISOString()
-        }
-    ].filter(event => new Date(event.start) > today); // Only show future events
 }
