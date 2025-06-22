@@ -32,6 +32,8 @@ export function OnboardingFlow() {
   const prevStep = () => setStep((prev) => (prev > 1 ? prev - 1 : prev));
 
   const handleFinish = () => {
+    // Simulate saving the user's session/onboarding completion
+    localStorage.setItem('hasCompletedOnboarding', 'true');
     router.push('/dashboard');
   };
 

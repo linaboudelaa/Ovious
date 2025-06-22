@@ -8,10 +8,18 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/onboarding');
+    // This is a client-side check to simulate authentication.
+    const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
+    
+    if (hasCompletedOnboarding) {
+      router.replace('/dashboard');
+    } else {
+      router.replace('/login');
+    }
   }, [router]);
 
   return (
+    // Render a loading skeleton while redirecting
     <div className="flex h-screen w-full items-center justify-center bg-background p-8">
       <div className="w-full max-w-md space-y-4">
         <Skeleton className="h-12 w-full" />
