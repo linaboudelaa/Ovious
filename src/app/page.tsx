@@ -8,8 +8,6 @@ import { LogoIcon } from '@/components/logo-icon';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertTriangle } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 
@@ -28,15 +26,9 @@ function WelcomePageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
     const [isTermsAccepted, setIsTermsAccepted] = useState(false);
 
     useEffect(() => {
-        const authError = searchParams.get('error');
-        if (authError) {
-            setError(authError);
-        }
-
         const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
         if (hasCompletedOnboarding) {
             router.replace('/dashboard');
@@ -68,13 +60,6 @@ function WelcomePageContent() {
                     <CardDescription>Sign in to continue to your health dashboard.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    {error && (
-                        <Alert variant="destructive">
-                            <AlertTriangle className="h-4 w-4" />
-                            <AlertTitle>Authentication Error</AlertTitle>
-                            <AlertDescription>{error}</AlertDescription>
-                        </Alert>
-                    )}
                     <div className="flex items-start space-x-2 px-1 pt-2">
                         <Checkbox
                             id="terms"

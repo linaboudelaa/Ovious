@@ -5,12 +5,14 @@ export async function GET() {
     const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:9002';
 
     if (!oauth2Client) {
-        // Handle case where credentials are not set on the server by redirecting
-        // back to the homepage with a clear error message.
-        const message = "Google authentication is not configured on the server. Please ensure AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are set as environment variables in the .env file.";
-        const url = new URL('/', appBaseUrl);
-        url.searchParams.set('error', message);
-        return NextResponse.redirect(url);
+        // This is a server-side issue. It's better to return a server error
+        // or a generic error message than to redirect with a complex query param.
+        return new Response(JSON.stringify({ error: "Google authentication is not configured on the server. Please ensure AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are set as environment variables." }), {
+            status: 500,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
     }
 
     const scopes = [
