@@ -6,7 +6,7 @@ import { createSession } from '@/lib/session';
 export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const code = searchParams.get('code');
-    const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:9002';
+    const appBaseUrl = process.env.APP_HOSTING_URL || process.env.APP_BASE_URL || 'http://localhost:9002';
 
     const oauth2Client = getOauth2Client();
 

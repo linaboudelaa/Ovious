@@ -16,9 +16,9 @@ export function getOauth2Client() {
     const clientSecret = serverRuntimeConfig?.AUTH_GOOGLE_SECRET;
     
     // This logic is important for making authentication work both in local development
-    // and when deployed on Firebase. The APP_BASE_URL should be set in your
-    // environment variables to your public-facing app URL.
-    const appBaseUrl = process.env.APP_BASE_URL || 'http://localhost:9002';
+    // and when deployed on Firebase. The APP_HOSTING_URL is automatically provided
+    // by Firebase.
+    const appBaseUrl = process.env.APP_HOSTING_URL || process.env.APP_BASE_URL || 'http://localhost:9002';
     const redirectUri = `${appBaseUrl}/api/auth/google/callback`;
 
     if (!clientId || !clientSecret) {
